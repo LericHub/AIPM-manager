@@ -1,0 +1,119 @@
+const API_BASE = "http://localhost:3001/api";
+
+export interface Project {
+  id: string;
+  name: string;
+  description: string;
+  workspacePath: string;
+  opencodeProjectId: string;
+  penpotFileId: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Session {
+  id: string;
+  projectId: string;
+  name: string;
+  opencodeSessionId?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ChatMessage {
+  id: string;
+  sessionId: string;
+  role: "user" | "assistant";
+  content: string;
+  timestamp: string;
+}
+
+export type SSEEventType =
+  | "message_delta"
+  | "tool_call"
+  | "tool_result"
+  | "session_updated"
+  | "error";
+
+export interface SSEEvent {
+  type: SSEEventType;
+  data: Record<string, unknown>;
+}
+
+async function fetchAPI<T>(
+  endpoint: string,
+  options?: RequestInit
+): Promise<T> {
+  const response = await fetch(`${API_BASE}${endpoint}`, {
+    headers: {
+      "Content-Type": "application/json",
+      ...options?.headers,
+    },
+    ...options,
+  });
+
+  if (!response.ok) {
+    throw new Error(`API error: ${response.status} ${response.statusText}`);
+  }
+
+  return response.json();
+}
+
+export const api = {
+  projects: {
+    list: () => fetchAPI<Project[]>("/projects"),
+    get: (projectId: string) => fetchAPI<Project>(`/projects/${projectId}`),
+    create: (name: string) =>
+      fetchAPI<Project>("/projects", {
+        method: "POST",
+        body: JSON.stringify({ name }),
+      }),
+    getSessions: (projectId: string) =>
+      fetchAPI<Session[]>(`/projects/${projectId}/sessions`),
+    createSession: (projectId: string, name?: string) =>
+      fetchAPI<Session>(`/projects/${projectId}/sessions`, {
+        method: "POST",
+        body: JSON.stringify({ name }),
+      }),
+  },
+
+  sessions: {
+    get: (sessionId: string) => fetchAPI<Session>(`/sessions/${sessionId}`),
+    getMessages: (sessionId: string) =>
+      fetchAPI<ChatMessage[]>(`/sessions/${sessionId}/messages`),
+    sendMessage: (sessionId: string, content: string) =>
+      fetchAPI<ChatMessage>(`/sessions/${sessionId}/messages`, {
+        method: "POST",
+        body: JSON.stringify({ content }),
+      }),
+    abort: (sessionId: string) =>
+      fetchAPI<{ success: boolean }>(`/sessions/${sessionId}/abort`, {
+        method: "POST",
+      }),
+    subscribeToEvents: (
+      sessionId: string,
+      onEvent: (event: SSEEvent) => void
+    ): (() => void) => {
+      const eventSource = new EventSource(
+        `${API_BASE}/sessions/${sessionId}/events`
+      );
+
+      eventSource.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data);
+          onEvent(data);
+        } catch (error) {
+          console.error("Error parsing SSE event:", error);
+        }
+      };
+
+      eventSource.onerror = (error) => {
+        console.error("SSE connection error:", error);
+      };
+
+      return () => {
+        eventSource.close();
+      };
+    },
+  },
+};

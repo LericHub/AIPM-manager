@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIPM Manager - 原型</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #F3F3F3;
+            color: #242424;
+        }
+        
+        .tabs {
+            display: flex;
+            background: #fff;
+            border-bottom: 1px solid #E7E7E7;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .tab {
+            padding: 12px 24px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            font-size: 14px;
+            color: #888;
+            transition: all 0.2s;
+            background: none;
+            border-top: none;
+            border-left: none;
+            border-right: none;
+        }
+        
+        .tab.active {
+            color: #0052D9;
+            border-bottom-color: #0052D9;
+            font-weight: 500;
+        }
+        
+        .tab:hover {
+            background: #F5F5F5;
+        }
+        
+        .page {
+            display: none;
+            min-height: 100vh;
+        }
+        
+        .page.active {
+            display: block;
+        }
+
+        /* ===== Project List Page Styles ===== */
+        .project-list-container {
+            min-height: 100vh;
+            background: #F3F3F3;
+        }
+        
+        .header {
+            background: #fff;
+            border-bottom: 1px solid #E7E7E7;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            position: sticky;
+            top: 41px;
+            z-index: 100;
+        }
+        
+        .header-logo {
+            height: 28px;
+            width: auto;
+        }
+        
+        .header-spacer {
+            flex: 1;
+        }
+        
+        .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #0052D9, #00A3FF);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .main-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 32px 24px;
+        }
+        
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+        
+        .page-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: #242424;
+        }
+        
+        .page-subtitle {
+            font-size: 13px;
+            color: #888;
+            margin-top: 4px;
+        }
+        
+        .btn-primary {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #0052D9;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 16px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .btn-primary:hover {
+            background: #003FAD;
+        }
+        
+        .toolbar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            background: #fff;
+            border-radius: 8px;
+            padding: 12px 16px;
+            border: 1px solid #E7E7E7;
+        }
+        
+        .search-wrapper {
+            position: relative;
+            flex: 1;
+            max-width: 320px;
+        }
+        
+        .search-icon {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #888;
+            font-size: 15px;
+        }
+        
+        .search-input {
+            width: 100%;
+            height: 34px;
+            border: 1px solid #E7E7E7;
+            border-radius: 6px;
+            padding-left: 32px;
+            padding-right: 12px;
+            font-size: 13px;
+            color: #242424;
+            background: #F9F9F9;
+            outline: none;
+            box-sizing: border-box;
+            transition: all 0.2s;
+        }
+        
+        .search-input:focus {
+            border-color: #0052D9;
+            background: #fff;
+        }
+        
+        .toolbar-spacer {
+            flex: 1;
+        }
+        
+        .btn-sort {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            border: 1px solid #E7E7E7;
+            border-radius: 6px;
+            padding: 6px 12px;
+            background: #fff;
+            color: #4A4A4A;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        
+        .project-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+        }
+        
+        .project-card {
+            background: #fff;
+            border-radius: 10px;
+            border: 1px solid #E7E7E7;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .project-card:hover {
+            box-shadow: 0 4px 16px rgba(0,82,217,0.125);
+            transform: translateY(-2px);
+        }
+        
+        .card-thumbnail {
+            height: 160px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card-thumbnail-icon {
+            font-size: 48px;
+        }
+        
+        .card-body {
+            padding: 14px 16px;
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+        }
+        
+        .card-title-area {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .card-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #242424;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .card-desc {
+            font-size: 12px;
+            color: #888;
+            margin-top: 4px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .card-menu-btn {
+            border: none;
+            background: transparent;
+            color: #888;
+            cursor: pointer;
+            padding: 2px;
+            border-radius: 4px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        
+        .project-card:hover .card-menu-btn {
+            opacity: 1;
+        }
+        
+        .card-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 12px;
+        }
+        
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            color: #888;
+        }
+        
+        /* Thumbnail colors for different project types */
+        .thumb-ecommerce { background: #E8F3FF; }
+        .thumb-dashboard { background: #F0F9EB; }
+        .thumb-social { background: #FEF3E2; }
+        .thumb-education { background: #F4E8FF; }
+        .thumb-iot { background: #E2F5FB; }
+        .thumb-finance { background: #FFF1E8; }
+
+        /* ===== AI Chat Page Styles ===== */
+        .chat-container {
+            height: calc(100vh - 41px);
+            display: flex;
+            flex-direction: column;
+            background: #F3F3F3;
+            overflow: hidden;
+        }
+        
+        .chat-header {
+            height: 52px;
+            background: #fff;
+            border-bottom: 1px solid #E7E7E7;
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+        
+        .divider-v {
+            width: 1px;
+            height: 20px;
+            background: #E7E7E7;
+        }
+        
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .breadcrumb-btn {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            border: none;
+            background: transparent;
+            color: #888;
+            font-size: 13px;
+            cursor: pointer;
+            padding: 4px 6px;
+            border-radius: 4px;
+        }
+        
+        .breadcrumb-btn:hover {
+            background: #F5F5F5;
+            color: #242424;
+        }
+        
+        .breadcrumb-sep {
+            color: #C5C5C5;
+            font-size: 13px;
+        }
+        
+        .breadcrumb-current {
+            font-size: 13px;
+            color: #242424;
+            font-weight: 500;
+        }
+        
+        .session-badge {
+            font-size: 12px;
+            color: #0052D9;
+            background: #E8F3FF;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+        
+        .chat-body {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+        
+        .chat-panel {
+            width: 380px;
+            flex-shrink: 0;
+            background: #fff;
+            border-right: 1px solid #E7E7E7;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .session-header {
+            padding: 12px 14px;
+            border-bottom: 1px solid #F0F0F0;
+            background: #FAFAFA;
+        }
+        
+        .session-title-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        
+        .session-toggle {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            border: none;
+            background: transparent;
+            color: #888;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            padding: 2px 0;
+        }
+        
+        .btn-new-session {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            border: 1px solid #E7E7E7;
+            background: #fff;
+            color: #0052D9;
+            font-size: 12px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        
+        .btn-new-session:hover {
+            background: #E8F3FF;
+        }
+        
+        .session-list {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        
+        .session-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 10px;
+            border: none;
+            border-radius: 6px;
+            background: transparent;
+            color: #4A4A4A;
+            font-size: 13px;
+            cursor: pointer;
+            text-align: left;
+            width: 100%;
+            transition: background 0.15s;
+        }
+        
+        .session-item.active {
+            background: #E8F3FF;
+            color: #0052D9;
+        }
+        
+        .session-item:hover:not(.active) {
+            background: #F5F5F5;
+        }
+        
+        .session-name {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            flex: 1;
+        }
+        
+        .session-count {
+            font-size: 10px;
+            color: #888;
+            background: #F0F0F0;
+            padding: 1px 5px;
+            border-radius: 8px;
+            flex-shrink: 0;
+        }
+        
+        .messages-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        
+        .empty-chat {
+            text-align: center;
+            padding: 40px 20px;
+        }
+        
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+        
+        .empty-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #242424;
+            margin-bottom: 8px;
+        }
+        
+        .empty-desc {
+            font-size: 13px;
+            color: #888;
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+        
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+        }
+        
+        .suggestion-chip {
+            padding: 8px 16px;
+            background: #fff;
+            border: 1px solid #E7E7E7;
+            border-radius: 20px;
+            font-size: 13px;
+            color: #4A4A4A;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .suggestion-chip:hover {
+            border-color: #0052D9;
+            color: #0052D9;
+            background: #E8F3FF;
+        }
+        
+        .message-bubble {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .msg-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+            color: #fff;
+            flex-shrink: 0;
+        }
+        
+        .msg-user .msg-avatar {
+            background: linear-gradient(135deg, #ED7B2F, #F5A623);
+        }
+        
+        .msg-ai .msg-avatar {
+            background: linear-gradient(135deg, #0052D9, #00A3FF);
+        }
+        
+        .msg-content {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .msg-sender {
+            font-size: 12px;
+            font-weight: 500;
+            color: #4A4A4A;
+            margin-bottom: 4px;
+        }
+        
+        .msg-text {
+            font-size: 13px;
+            line-height: 1.7;
+            color: #242424;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        
+        .msg-time {
+            font-size: 11px;
+            color: #C5C5C5;
+            margin-top: 6px;
+        }
+        
+        .input-area {
+            padding: 12px 14px;
+            border-top: 1px solid #F0F0F0;
+            background: #fff;
+        }
+        
+        .input-box {
+            border: 1px solid #E7E7E7;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #fff;
+            transition: border-color 0.2s;
+        }
+        
+        .input-box:focus-within {
+            border-color: #0052D9;
+        }
+        
+        .input-textarea {
+            width: 100%;
+            min-height: 72px;
+            max-height: 160px;
+            border: none;
+            outline: none;
+            resize: none;
+            padding: 12px 12px 8px;
+            font-size: 13px;
+            color: #242424;
+            line-height: 1.6;
+            font-family: inherit;
+            box-sizing: border-box;
+            background: transparent;
+        }
+        
+        .input-toolbar {
+            display: flex;
+            align-items: center;
+            padding: 6px 10px;
+            gap: 6px;
+            background: #FAFAFA;
+            border-top: 1px solid #F0F0F0;
+        }
+        
+        .btn-attach {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            border: 1px solid #E7E7E7;
+            border-radius: 6px;
+            background: #fff;
+            color: #888;
+            cursor: pointer;
+        }
+        
+        .btn-attach:hover {
+            color: #0052D9;
+            border-color: #0052D9;
+        }
+        
+        .toolbar-spacer-2 {
+            flex: 1;
+        }
+        
+        .char-count {
+            font-size: 11px;
+            color: #C5C5C5;
+        }
+        
+        .btn-send {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: #0052D9;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 14px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .btn-send:hover {
+            background: #003FAD;
+        }
+        
+        .preview-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: #EBEBEB;
+        }
+        
+        .preview-toolbar {
+            height: 48px;
+            background: #fff;
+            border-bottom: 1px solid #E7E7E7;
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            flex-shrink: 0;
+        }
+        
+        .preview-label {
+            font-size: 13px;
+            font-weight: 500;
+            color: #4A4A4A;
+        }
+        
+        .preview-frame {
+            flex: 1;
+            overflow: hidden;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 24px;
+        }
+        
+        .iframe-container {
+            width: 100%;
+            height: 100%;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.15);
+            background: #fff;
+            border: 1px solid #E7E7E7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .placeholder-preview {
+            color: #888;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="tabs">
+    <button class="tab active" onclick="showPage('projectlist')">ProjectList - 项目列表页</button>
+    <button class="tab" onclick="showPage('aichat')">AIChat - AI 聊天页</button>
+</div>
+
+<!-- ===== PAGE 1: Project List ===== -->
+<div id="page-projectlist" class="page active">
+    <div class="project-list-container">
+        <header class="header">
+            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 56'%3E%3Ctext x='10' y='38' font-family='Arial' font-size='24' font-weight='bold' fill='%230052D9'%3EAIPM%3C/text%3E%3C/svg%3E" alt="Logo" class="header-logo">
+            <div class="header-spacer"></div>
+            <div class="avatar">设</div>
+        </header>
+
+        <main class="main-content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">我的项目</h1>
+                    <p class="page-subtitle">共 6 个项目</p>
+                </div>
+                <button class="btn-primary">
+                    <span>+</span>
+                    新建项目
+                </button>
+            </div>
+
+            <div class="toolbar">
+                <div class="search-wrapper">
+                    <span class="search-icon">&#128269;</span>
+                    <input type="text" class="search-input" placeholder="搜索项目名称...">
+                </div>
+                <div class="toolbar-spacer"></div>
+                <button class="btn-sort">
+                    最近编辑
+                    <span>&#9660;</span>
+                </button>
+            </div>
+
+            <div class="project-grid">
+                <!-- Project Card 1 -->
+                <div class="project-card">
+                    <div class="card-thumbnail thumb-ecommerce">
+                        <span class="card-thumbnail-icon">&#128722;</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="card-header">
+                            <div class="card-title-area">
+                                <h3 class="card-title">电商管理平台</h3>
+                                <p class="card-desc">全渠道电商后台管理系统原型设计</p>
+                            </div>
+                            <button class="card-menu-btn">&#8943;</button>
+                        </div>
+                        <div class="card-meta">
+                            <span class="meta-item">&#128339; 2 小时前</span>
+                            <span class="meta-item">&#128100; 张三</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project Card 2 -->
+                <div class="project-card">
+                    <div class="card-thumbnail thumb-dashboard">
+                        <span class="card-thumbnail-icon">&#128202;</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="card-header">
+                            <div class="card-title-area">
+                                <h3 class="card-title">数据可视化大屏</h3>
+                                <p class="card-desc">企业级数据监控与可视化展示平台</p>
+                            </div>
+                            <button class="card-menu-btn">&#8943;</button>
+                        </div>
+                        <div class="card-meta">
+                            <span class="meta-item">&#128339; 5 小时前</span>
+                            <span class="meta-item">&#128100; 李四</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project Card 3 -->
+                <div class="project-card">
+                    <div class="card-thumbnail thumb-social">
+                        <span class="card-thumbnail-icon">&#128172;</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="card-header">
+                            <div class="card-title-area">
+                                <h3 class="card-title">社交应用 UI Kit</h3>
+                                <p class="card-desc">移动端社交产品界面组件库</p>
+                            </div>
+                            <button class="card-menu-btn">&#8943;</button>
+                        </div>
+                        <div class="card-meta">
+                            <span class="meta-item">&#128339; 昨天</span>
+                            <span class="meta-item">&#128100; 王五</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project Card 4 -->
+                <div class="project-card">
+                    <div class="card-thumbnail thumb-education">
+                        <span class="card-thumbnail-icon">&#128218;</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="card-header">
+                            <div class="card-title-area">
+                                <h3 class="card-title">在线教育系统</h3>
+                                <p class="card-desc">K12 在线学习平台课程管理系统</p>
+                            </div>
+                            <button class="card-menu-btn">&#8943;</button>
+                        </div>
+                        <div class="card-meta">
+                            <span class="meta-item">&#128339; 3 天前</span>
+                            <span class="meta-item">&#128100; 赵六</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project Card 5 -->
+                <div class="project-card">
+                    <div class="card-thumbnail thumb-iot">
+                        <span class="card-thumbnail-icon">&#127968;</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="card-header">
+                            <div class="card-title-area">
+                                <h3 class="card-title">智能家居控制台</h3>
+                                <p class="card-desc">IoT 设备管理与场景自动化平台</p>
+                            </div>
+                            <button class="card-menu-btn">&#8943;</button>
+                        </div>
+                        <div class="card-meta">
+                            <span class="meta-item">&#128339; 1 周前</span>
+                            <span class="meta-item">&#128100; 孙七</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project Card 6 -->
+                <div class="project-card">
+                    <div class="card-thumbnail thumb-finance">
+                        <span class="card-thumbnail-icon">&#128176;</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="card-header">
+                            <div class="card-title-area">
+                                <h3 class="card-title">金融交易系统</h3>
+                                <p class="card-desc">证券交易与风险控制管理平台</p>
+                            </div>
+                            <button class="card-menu-btn">&#8943;</button>
+                        </div>
+                        <div class="card-meta">
+                            <span class="meta-item">&#128339; 2 周前</span>
+                            <span class="meta-item">&#128100; 周八</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- ===== PAGE 2: AI Chat ===== -->
+<div id="page-aichat" class="page">
+    <div class="chat-container">
+        <header class="chat-header">
+            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 56'%3E%3Ctext x='10' y='38' font-family='Arial' font-size='24' font-weight='bold' fill='%230052D9'%3EAIPM%3C/text%3E%3C/svg%3E" alt="Logo" style="height: 26px;">
+            <div class="divider-v"></div>
+            <nav class="breadcrumb">
+                <button class="breadcrumb-btn">&#8592; 项目列表</button>
+                <span class="breadcrumb-sep">&#9654;</span>
+                <span class="breadcrumb-current">电商管理平台</span>
+                <span class="breadcrumb-sep">&#9654;</span>
+                <span class="session-badge">会话 1</span>
+            </nav>
+            <div style="flex: 1;"></div>
+            <div class="avatar" style="width: 30px; height: 30px; font-size: 12px;">设</div>
+        </header>
+
+        <div class="chat-body">
+            <!-- Left Panel: Chat -->
+            <aside class="chat-panel">
+                <div class="session-header">
+                    <div class="session-title-row">
+                        <button class="session-toggle">
+                            <span>&#9650;</span>
+                            当前会话
+                        </button>
+                        <button class="btn-new-session">
+                            <span>+</span>
+                            新建会话
+                        </button>
+                    </div>
+                    <div class="session-list">
+                        <button class="session-item active">
+                            <span>&#128172;</span>
+                            <span class="session-name">会话 1</span>
+                            <span class="session-count">3</span>
+                        </button>
+                        <button class="session-item">
+                            <span>&#128172;</span>
+                            <span class="session-name">会话 2</span>
+                            <span class="session-count">5</span>
+                        </button>
+                        <button class="session-item">
+                            <span>&#128172;</span>
+                            <span class="session-name">新功能讨论</span>
+                            <span class="session-count">2</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="messages-area">
+                    <div class="empty-chat">
+                        <div class="empty-icon">&#10024;</div>
+                        <h2 class="empty-title">开始新的对话</h2>
+                        <p class="empty-desc">描述您想要的产品设计需求，AI 将为您生成原型图。<br>支持自然语言交互，实时预览效果。</p>
+                        <div class="suggestions">
+                            <button class="suggestion-chip">设计一个登录页面</button>
+                            <button class="suggestion-chip">创建仪表盘布局</button>
+                            <button class="suggestion-chip">生成表单组件</button>
+                            <button class="suggestion-chip">制作移动端适配</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="input-area">
+                    <div class="input-box">
+                        <textarea class="input-textarea" placeholder="描述您想要的产品设计，AI 将为您生成原型图...（Enter 发送，Shift+Enter 换行）"></textarea>
+                        <div class="input-toolbar">
+                            <button class="btn-attach" title="添加附件">&#128206;</button>
+                            <div class="toolbar-spacer-2"></div>
+                            <span class="char-count">0 字</span>
+                            <button class="btn-send">
+                                &#10148;
+                                发送
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Right Panel: Preview -->
+            <main class="preview-panel">
+                <div class="preview-toolbar">
+                    <span class="preview-label">预览区</span>
+                </div>
+                <div class="preview-frame">
+                    <div class="iframe-container">
+                        <span class="placeholder-preview">[ 原型预览区域 ]</span>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+</div>
+
+<script>
+function showPage(pageId) {
+    document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+    
+    event.target.classList.add('active');
+    document.getElementById('page-' + pageId).classList.add('active');
+}
+
+document.querySelectorAll('.suggestion-chip').forEach(chip => {
+    chip.addEventListener('click', function() {
+        const textarea = document.querySelector('.input-textarea');
+        textarea.value = this.textContent;
+        document.querySelector('.char-count').textContent = this.textContent.length + ' 字';
+    });
+});
+
+const searchInput = document.querySelector('.search-input');
+if (searchInput) {
+    searchInput.addEventListener('input', function() {
+        const cards = document.querySelectorAll('.project-card');
+        const query = this.value.toLowerCase();
+        cards.forEach(card => {
+            const title = card.querySelector('.card-title').textContent.toLowerCase();
+            card.style.display = title.includes(query) ? '' : 'none';
+        });
+    });
+}
+</script>
+
+</body>
+</html>
