@@ -1,8 +1,7 @@
 @import './fonts.css';
-@import './tailwind.css';
 @import './theme.css';
 
-/* TDesign-inspired global styles */
+/* Ant Design inspired global styles */
 *, *::before, *::after {
   box-sizing: border-box;
 }

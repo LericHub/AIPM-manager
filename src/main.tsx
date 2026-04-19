@@ -1,5 +1,7 @@
 import React from 'react'
 import { createRoot } from 'react-dom/client'
+import { ConfigProvider } from 'antd'
+import { XProvider } from '@ant-design/x'
 import App from './app/App'
 import './styles/index.css'
 
@@ -8,7 +10,19 @@ if (container) {
   const root = createRoot(container)
   root.render(
     <React.StrictMode>
-      <App />
+      <ConfigProvider
+        theme={{
+          token: {
+            colorPrimary: '#1677ff',
+            borderRadius: 6,
+            fontSize: 14,
+          },
+        }}
+      >
+        <XProvider>
+          <App />
+        </XProvider>
+      </ConfigProvider>
     </React.StrictMode>
   )
 }
