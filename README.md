@@ -267,7 +267,11 @@ npm install
 npm run dev
 ```
 
-后端服务将在 `http://localhost:3001` 启动
+这将自动启动两个服务：
+- OpenCode server: `http://localhost:4096`
+- BFF 后端: `http://localhost:3001`
+
+**注意**：确保已全局安装 `opencode` 命令。
 
 ### 启动前端
 

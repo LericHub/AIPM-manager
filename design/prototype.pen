@@ -1,0 +1,4315 @@
+{
+  "version": "2.11",
+  "children": [
+    {
+      "type": "frame",
+      "id": "bi8Au",
+      "x": 0,
+      "y": 0,
+      "name": "Frame",
+      "clip": true,
+      "width": 800,
+      "height": 600,
+      "fill": "#FFFFFF",
+      "layout": "none"
+    },
+    {
+      "type": "frame",
+      "id": "sKyUa",
+      "x": 900,
+      "y": 0,
+      "name": "ProjectList - TDesign",
+      "width": 1440,
+      "height": 900,
+      "fill": "$color-bg-page",
+      "layout": "vertical",
+      "children": [
+        {
+          "type": "frame",
+          "id": "8gaRr",
+          "name": "Header",
+          "width": "fill_container",
+          "height": 56,
+          "fill": "$color-bg-container",
+          "gap": 8,
+          "padding": [
+            0,
+            24
+          ],
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "frame",
+              "id": "3wvIY",
+              "name": "LogoArea",
+              "gap": 8,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "cornerRadius": "$radius-md",
+                  "id": "YwzM3",
+                  "name": "LogoBox",
+                  "fill": "$color-primary",
+                  "width": 28,
+                  "height": 28
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "E765s",
+              "name": "HeaderSpacer",
+              "width": "fill_container",
+              "height": "fill_container"
+            },
+            {
+              "type": "frame",
+              "id": "Nwsyf",
+              "name": "UserArea",
+              "gap": 12,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "ellipse",
+                  "id": "Pob78",
+                  "name": "Avatar",
+                  "fill": {
+                    "type": "gradient",
+                    "gradientType": "linear",
+                    "enabled": true,
+                    "rotation": 135,
+                    "size": {
+                      "height": 1
+                    },
+                    "colors": [
+                      {
+                        "color": "#0052D9",
+                        "position": 0
+                      },
+                      {
+                        "color": "#00A3FF",
+                        "position": 1
+                      }
+                    ]
+                  },
+                  "width": 32,
+                  "height": 32
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "bo5OT",
+          "name": "MainContent",
+          "width": "fill_container",
+          "height": "fill_container",
+          "layout": "vertical",
+          "gap": 24,
+          "padding": [
+            32,
+            24
+          ],
+          "children": [
+            {
+              "type": "frame",
+              "id": "CmHtQ",
+              "name": "PageHeader",
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "5CnUS",
+                  "name": "TitleArea",
+                  "layout": "vertical",
+                  "gap": 4,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "LmKtf",
+                      "name": "MainTitle",
+                      "fill": "$color-text-primary",
+                      "content": "我的项目",
+                      "fontFamily": "Inter",
+                      "fontSize": 22,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "text",
+                      "id": "IodJj",
+                      "name": "ProjectCount",
+                      "fill": "$color-text-placeholder",
+                      "content": "共 0 个项目",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "e6eLQ",
+                  "name": "ButtonArea",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "yHrex",
+                      "name": "NewProjectBtn",
+                      "fill": "$color-primary",
+                      "cornerRadius": "$radius-md",
+                      "gap": 6,
+                      "padding": [
+                        8,
+                        16
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon_font",
+                          "id": "A3J1O",
+                          "name": "PlusIcon",
+                          "width": 16,
+                          "height": 16,
+                          "iconFontName": "plus",
+                          "iconFontFamily": "lucide",
+                          "fill": "#FFFFFF"
+                        },
+                        {
+                          "type": "text",
+                          "id": "qgfrm",
+                          "name": "BtnText",
+                          "fill": "#FFFFFF",
+                          "content": "新建项目",
+                          "fontFamily": "Inter",
+                          "fontSize": 14,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "1naZt",
+              "name": "Spacer",
+              "width": "fit_content(0)",
+              "height": 8
+            },
+            {
+              "type": "frame",
+              "id": "fDjk4",
+              "name": "Toolbar",
+              "fill": "$color-bg-container",
+              "cornerRadius": "$radius-lg",
+              "stroke": {
+                "align": "inside",
+                "thickness": 1,
+                "fill": "$color-border-default"
+              },
+              "gap": 12,
+              "padding": [
+                12,
+                16
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "TiKZ3",
+                  "name": "SearchArea",
+                  "width": 320,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon_font",
+                      "id": "WXjaf",
+                      "name": "SearchIcon",
+                      "width": 15,
+                      "height": 15,
+                      "iconFontName": "search",
+                      "iconFontFamily": "lucide",
+                      "fill": "$color-text-placeholder"
+                    },
+                    {
+                      "type": "rectangle",
+                      "cornerRadius": "$radius-md",
+                      "id": "3jhAp",
+                      "name": "SearchInputBg",
+                      "fill": "$color-bg-component",
+                      "width": "fill_container",
+                      "height": 34
+                    },
+                    {
+                      "type": "text",
+                      "id": "3pFkN",
+                      "name": "SearchInput",
+                      "fill": "$color-text-placeholder",
+                      "textGrowth": "fixed-width",
+                      "width": 260,
+                      "content": "搜索项目名称...",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Sqhmu",
+                  "name": "ToolbarSpacer",
+                  "width": "fill_container",
+                  "height": "fit_content(0)"
+                },
+                {
+                  "type": "frame",
+                  "id": "J01hh",
+                  "name": "SortBtn",
+                  "fill": "$color-bg-container",
+                  "cornerRadius": "$radius-md",
+                  "stroke": {
+                    "align": "inside",
+                    "thickness": 1,
+                    "fill": "$color-border-default"
+                  },
+                  "gap": 4,
+                  "padding": [
+                    6,
+                    12
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "8UCQW",
+                      "name": "SortText",
+                      "fill": "$color-text-secondary",
+                      "content": "最近编辑",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "icon_font",
+                      "id": "lRYpS",
+                      "name": "ChevronIcon",
+                      "width": 13,
+                      "height": 13,
+                      "iconFontName": "chevron-down",
+                      "iconFontFamily": "lucide",
+                      "fill": "$color-text-secondary"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "iscja",
+              "name": "ProjectGrid",
+              "layout": "vertical",
+              "gap": 16,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "pOzO1",
+                  "name": "CardRow1",
+                  "width": "fit_content(0)",
+                  "gap": 16,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "vUGQO",
+                      "name": "ProjectCard1",
+                      "width": "fill_container",
+                      "fill": "$color-bg-container",
+                      "cornerRadius": "$radius-xl",
+                      "stroke": {
+                        "align": "inside",
+                        "thickness": 1,
+                        "fill": "$color-border-default"
+                      },
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "OD8zU",
+                          "name": "Card1Thumbnail",
+                          "width": "fill_container",
+                          "height": 160,
+                          "fill": "#E8F3FF",
+                          "layout": "vertical",
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "zFqve",
+                              "name": "Card1Icon",
+                              "content": "🛍️",
+                              "fontFamily": "Inter",
+                              "fontSize": 48,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "HUYln",
+                          "name": "Card1Body",
+                          "layout": "vertical",
+                          "gap": 12,
+                          "padding": [
+                            14,
+                            16
+                          ],
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "INDHN",
+                              "name": "Card1TitleRow",
+                              "justifyContent": "space_between",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "qH533",
+                                  "name": "Card1TitleArea",
+                                  "width": "fit_content(0)",
+                                  "layout": "vertical",
+                                  "gap": 4,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "M28PO",
+                                      "name": "Card1Title",
+                                      "fill": "$color-text-primary",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "电商 App 原型",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 14,
+                                      "fontWeight": "600"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "8UgFh",
+                                      "name": "Card1Desc",
+                                      "fill": "$color-text-placeholder",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "一个电商应用的原型设计项目",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "94Dzr",
+                              "name": "Card1Meta",
+                              "gap": 12,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon_font",
+                                  "id": "FBvr7",
+                                  "name": "ClockIcon",
+                                  "width": 11,
+                                  "height": 11,
+                                  "iconFontName": "clock",
+                                  "iconFontFamily": "lucide",
+                                  "fill": "$color-text-placeholder"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "8yHXt",
+                                  "name": "TimeText",
+                                  "fill": "$color-text-placeholder",
+                                  "content": "刚刚",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 11,
+                                  "fontWeight": "normal"
+                                },
+                                {
+                                  "type": "icon_font",
+                                  "id": "ihfjI",
+                                  "name": "UserIcon",
+                                  "width": 11,
+                                  "height": 11,
+                                  "iconFontName": "user",
+                                  "iconFontFamily": "lucide",
+                                  "fill": "$color-text-placeholder"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "XXcL5",
+                                  "name": "OwnerText",
+                                  "fill": "$color-text-placeholder",
+                                  "content": "当前用户",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 11,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "1d618",
+                      "name": "ProjectCard2",
+                      "width": "fill_container",
+                      "fill": "$color-bg-container",
+                      "cornerRadius": "$radius-xl",
+                      "stroke": {
+                        "align": "inside",
+                        "thickness": 1,
+                        "fill": "$color-border-default"
+                      },
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "E15mg",
+                          "name": "Card2Thumbnail",
+                          "width": "fill_container",
+                          "height": 160,
+                          "fill": "#F0F9EB",
+                          "layout": "vertical",
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "bZMcu",
+                              "name": "Card2Icon",
+                              "content": "📊",
+                              "fontFamily": "Inter",
+                              "fontSize": 48,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Jey1U",
+                          "name": "Card2Body",
+                          "layout": "vertical",
+                          "gap": 12,
+                          "padding": [
+                            14,
+                            16
+                          ],
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "sIYN3",
+                              "name": "Card2TitleRow",
+                              "justifyContent": "space_between",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "xNayR",
+                                  "name": "Card2TitleArea",
+                                  "width": "fit_content(0)",
+                                  "layout": "vertical",
+                                  "gap": 4,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "Bw9qj",
+                                      "name": "Card2Title",
+                                      "fill": "$color-text-primary",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "数据看板",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 14,
+                                      "fontWeight": "600"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "bPVze",
+                                      "name": "Card2Desc",
+                                      "fill": "$color-text-placeholder",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "展示销售数据和用户增长",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "NOne9",
+                              "name": "Card2Meta",
+                              "gap": 12,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon_font",
+                                  "id": "pSxnE",
+                                  "name": "ClockIcon2",
+                                  "width": 11,
+                                  "height": 11,
+                                  "iconFontName": "clock-3",
+                                  "iconFontFamily": "lucide",
+                                  "fill": "$color-text-placeholder"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "2KjCM",
+                                  "name": "TimeText2",
+                                  "fill": "$color-text-placeholder",
+                                  "content": "2小时前",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 11,
+                                  "fontWeight": "normal"
+                                },
+                                {
+                                  "type": "icon_font",
+                                  "id": "GZK9H",
+                                  "name": "UserIcon2",
+                                  "width": 11,
+                                  "height": 11,
+                                  "iconFontName": "user",
+                                  "iconFontFamily": "lucide",
+                                  "fill": "$color-text-placeholder"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "BoBqJ",
+                                  "name": "OwnerText2",
+                                  "fill": "$color-text-placeholder",
+                                  "content": "当前用户",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 11,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "vUl8C",
+      "x": 0,
+      "y": 1000,
+      "name": "ProjectList - TDesign (Fixed)",
+      "width": 1440,
+      "height": 900,
+      "fill": "$color-bg-page",
+      "layout": "vertical",
+      "children": [
+        {
+          "type": "frame",
+          "id": "BS2So",
+          "name": "Header",
+          "width": 1440,
+          "height": 56,
+          "fill": "$color-bg-container",
+          "gap": 8,
+          "padding": [
+            0,
+            24
+          ],
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "frame",
+              "id": "cmA46",
+              "name": "LogoArea",
+              "gap": 8,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "cornerRadius": "$radius-md",
+                  "id": "YnMhw",
+                  "name": "LogoBox",
+                  "fill": "$color-primary",
+                  "width": 28,
+                  "height": 28
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "LHVfw",
+              "name": "HeaderSpacer",
+              "width": 1000,
+              "height": 56
+            },
+            {
+              "type": "frame",
+              "id": "SEU6x",
+              "name": "UserArea",
+              "gap": 12,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "ellipse",
+                  "id": "kkhhX",
+                  "name": "Avatar",
+                  "fill": {
+                    "type": "gradient",
+                    "gradientType": "linear",
+                    "enabled": true,
+                    "rotation": 135,
+                    "size": {
+                      "height": 1
+                    },
+                    "colors": [
+                      {
+                        "color": "#0052D9",
+                        "position": 0
+                      },
+                      {
+                        "color": "#00A3FF",
+                        "position": 1
+                      }
+                    ]
+                  },
+                  "width": 32,
+                  "height": 32
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "QW3sY",
+          "name": "MainContent",
+          "width": 1440,
+          "height": 844,
+          "layout": "vertical",
+          "gap": 24,
+          "padding": [
+            32,
+            24
+          ],
+          "children": [
+            {
+              "type": "frame",
+              "id": "w7ENF",
+              "name": "PageHeader",
+              "width": 1392,
+              "height": 55,
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "bJWat",
+                  "name": "TitleArea",
+                  "width": 200,
+                  "height": 55,
+                  "layout": "vertical",
+                  "gap": 4,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "6JxCW",
+                      "name": "MainTitle",
+                      "fill": "$color-text-primary",
+                      "content": "我的项目",
+                      "fontFamily": "Inter",
+                      "fontSize": 22,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "text",
+                      "id": "q5ohU",
+                      "name": "ProjectCount",
+                      "fill": "$color-text-placeholder",
+                      "content": "共 0 个项目",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "eWh80",
+                  "name": "ButtonArea",
+                  "width": 110,
+                  "height": 36,
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "5ZHrG",
+                      "name": "NewProjectBtn",
+                      "fill": "$color-primary",
+                      "cornerRadius": "$radius-md",
+                      "gap": 6,
+                      "padding": [
+                        8,
+                        16
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon_font",
+                          "id": "R8b3n",
+                          "name": "PlusIcon",
+                          "width": 16,
+                          "height": 16,
+                          "iconFontName": "plus",
+                          "iconFontFamily": "lucide",
+                          "fill": "#FFFFFF"
+                        },
+                        {
+                          "type": "text",
+                          "id": "QTZQL",
+                          "name": "BtnText",
+                          "fill": "#FFFFFF",
+                          "content": "新建项目",
+                          "fontFamily": "Inter",
+                          "fontSize": 14,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "LLMQ4",
+              "name": "Toolbar",
+              "width": 1392,
+              "height": 58,
+              "fill": "$color-bg-container",
+              "cornerRadius": "$radius-lg",
+              "stroke": {
+                "align": "inside",
+                "thickness": 1,
+                "fill": "$color-border-default"
+              },
+              "gap": 12,
+              "padding": [
+                12,
+                16
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "xTCKU",
+                  "name": "SearchArea",
+                  "width": 320,
+                  "height": 34,
+                  "gap": 8,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon_font",
+                      "id": "cRKpc",
+                      "name": "SearchIcon",
+                      "width": 15,
+                      "height": 15,
+                      "iconFontName": "search",
+                      "iconFontFamily": "lucide",
+                      "fill": "$color-text-placeholder"
+                    },
+                    {
+                      "type": "rectangle",
+                      "cornerRadius": "$radius-md",
+                      "id": "qrZaz",
+                      "name": "SearchInputBg",
+                      "fill": "$color-bg-component",
+                      "width": 280,
+                      "height": 34
+                    },
+                    {
+                      "type": "text",
+                      "id": "xPi69",
+                      "name": "SearchInput",
+                      "fill": "$color-text-placeholder",
+                      "textGrowth": "fixed-width",
+                      "width": 260,
+                      "content": "搜索项目名称...",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Du7xN",
+                  "name": "ToolbarSpacer",
+                  "width": 950,
+                  "height": 34
+                },
+                {
+                  "type": "frame",
+                  "id": "iichE",
+                  "name": "SortBtn",
+                  "width": 94,
+                  "height": 31,
+                  "fill": "$color-bg-container",
+                  "cornerRadius": "$radius-md",
+                  "stroke": {
+                    "align": "inside",
+                    "thickness": 1,
+                    "fill": "$color-border-default"
+                  },
+                  "gap": 4,
+                  "padding": [
+                    6,
+                    12
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "RwgN7",
+                      "name": "SortText",
+                      "fill": "$color-text-secondary",
+                      "content": "最近编辑",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "icon_font",
+                      "id": "N0zml",
+                      "name": "ChevronIcon",
+                      "width": 13,
+                      "height": 13,
+                      "iconFontName": "chevron-down",
+                      "iconFontFamily": "lucide",
+                      "fill": "$color-text-secondary"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "qmNlh",
+              "name": "ProjectGrid",
+              "width": 1392,
+              "height": 680,
+              "layout": "vertical",
+              "gap": 16,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "AUIip",
+                  "name": "CardRow1",
+                  "width": 1392,
+                  "height": 400,
+                  "gap": 16,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "V2x2L",
+                      "name": "ProjectCard1",
+                      "width": 688,
+                      "height": 400,
+                      "fill": "$color-bg-container",
+                      "cornerRadius": "$radius-xl",
+                      "stroke": {
+                        "align": "inside",
+                        "thickness": 1,
+                        "fill": "$color-border-default"
+                      },
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "qS8sk",
+                          "name": "Card1Thumbnail",
+                          "width": 688,
+                          "height": 160,
+                          "fill": "#E8F3FF",
+                          "layout": "vertical",
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "FNxgJ",
+                              "name": "Card1Icon",
+                              "content": "🛍️",
+                              "fontFamily": "Inter",
+                              "fontSize": 48,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "lLu8x",
+                          "name": "Card1Body",
+                          "width": 688,
+                          "height": 240,
+                          "layout": "vertical",
+                          "gap": 12,
+                          "padding": [
+                            14,
+                            16
+                          ],
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "XsyZ0",
+                              "name": "Card1TitleRow",
+                              "width": 656,
+                              "height": 60,
+                              "justifyContent": "space_between",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "lw2l6",
+                                  "name": "Card1TitleArea",
+                                  "width": 600,
+                                  "height": 60,
+                                  "layout": "vertical",
+                                  "gap": 4,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "fhlrr",
+                                      "name": "Card1Title",
+                                      "fill": "$color-text-primary",
+                                      "textGrowth": "fixed-width",
+                                      "width": 600,
+                                      "content": "电商 App 原型",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 14,
+                                      "fontWeight": "600"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "8isQu",
+                                      "name": "Card1Desc",
+                                      "fill": "$color-text-placeholder",
+                                      "textGrowth": "fixed-width",
+                                      "width": 600,
+                                      "content": "一个电商应用的原型设计项目",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "RDNhP",
+                              "name": "Card1Meta",
+                              "width": 656,
+                              "height": 20,
+                              "gap": 12,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "RmXjd",
+                                  "name": "TimeText",
+                                  "fill": "$color-text-placeholder",
+                                  "content": "刚刚",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 11,
+                                  "fontWeight": "normal"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "iCm6j",
+                                  "name": "OwnerText",
+                                  "fill": "$color-text-placeholder",
+                                  "content": "当前用户",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 11,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "WVtv4",
+                      "name": "ProjectCard2",
+                      "width": 688,
+                      "height": 400,
+                      "fill": "$color-bg-container",
+                      "cornerRadius": "$radius-xl",
+                      "stroke": {
+                        "align": "inside",
+                        "thickness": 1,
+                        "fill": "$color-border-default"
+                      },
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "CFke4",
+                          "name": "Card2Thumbnail",
+                          "width": 688,
+                          "height": 160,
+                          "fill": "#F0F9EB",
+                          "layout": "vertical",
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "hYO4v",
+                              "name": "Card2Icon",
+                              "content": "📊",
+                              "fontFamily": "Inter",
+                              "fontSize": 48,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "iQZxw",
+                          "name": "Card2Body",
+                          "width": 688,
+                          "height": 240,
+                          "layout": "vertical",
+                          "gap": 12,
+                          "padding": [
+                            14,
+                            16
+                          ],
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "ALggq",
+                              "name": "Card2TitleRow",
+                              "width": 656,
+                              "height": 60,
+                              "justifyContent": "space_between",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "LwG8M",
+                                  "name": "Card2TitleArea",
+                                  "width": 600,
+                                  "height": 60,
+                                  "layout": "vertical",
+                                  "gap": 4,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "WvM6X",
+                                      "name": "Card2Title",
+                                      "fill": "$color-text-primary",
+                                      "textGrowth": "fixed-width",
+                                      "width": 600,
+                                      "content": "数据看板",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 14,
+                                      "fontWeight": "600"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "HGq7H",
+                                      "name": "Card2Desc",
+                                      "fill": "$color-text-placeholder",
+                                      "textGrowth": "fixed-width",
+                                      "width": 600,
+                                      "content": "展示销售数据和用户增长",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "UEUkC",
+                              "name": "Card2Meta",
+                              "width": 656,
+                              "height": 20,
+                              "gap": 12,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "DyIxD",
+                                  "name": "TimeText2",
+                                  "fill": "$color-text-placeholder",
+                                  "content": "2小时前",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 11,
+                                  "fontWeight": "normal"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "xOMvq",
+                                  "name": "OwnerText2",
+                                  "fill": "$color-text-placeholder",
+                                  "content": "当前用户",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 11,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "5lNUq",
+      "x": 2440,
+      "y": 0,
+      "name": "ProjectList - Original Layout",
+      "width": 1440,
+      "height": 900,
+      "fill": "$color-bg-page",
+      "layout": "vertical",
+      "children": [
+        {
+          "type": "frame",
+          "id": "jABwq",
+          "name": "Header",
+          "width": 1440,
+          "height": 56,
+          "fill": "$color-bg-container",
+          "stroke": {
+            "align": "inside",
+            "thickness": 1,
+            "fill": "$color-border-default"
+          },
+          "gap": 8,
+          "padding": [
+            0,
+            24
+          ],
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "frame",
+              "id": "zwx8l",
+              "name": "LogoArea",
+              "gap": 8,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "cornerRadius": "$radius-md",
+                  "id": "WIXKd",
+                  "name": "LogoBox",
+                  "fill": "$color-primary",
+                  "width": 28,
+                  "height": 28
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "7ZB2w",
+              "name": "HeaderSpacer",
+              "width": 1000,
+              "height": 56
+            },
+            {
+              "type": "frame",
+              "id": "ezq2o",
+              "name": "UserArea",
+              "gap": 12,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "ellipse",
+                  "id": "MPAls",
+                  "name": "Avatar",
+                  "fill": {
+                    "type": "gradient",
+                    "gradientType": "linear",
+                    "enabled": true,
+                    "rotation": 135,
+                    "size": {
+                      "height": 1
+                    },
+                    "colors": [
+                      {
+                        "color": "#0052D9",
+                        "position": 0
+                      },
+                      {
+                        "color": "#00A3FF",
+                        "position": 1
+                      }
+                    ]
+                  },
+                  "width": 32,
+                  "height": 32
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "Fe8Lk",
+          "name": "MainContent",
+          "width": 1440,
+          "height": 844,
+          "layout": "vertical",
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "frame",
+              "id": "7RhT0",
+              "name": "ContentWrapper",
+              "width": 1200,
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 24,
+              "padding": [
+                32,
+                0
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "rlXSZ",
+                  "name": "PageHeader",
+                  "width": 1200,
+                  "height": 55,
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "UPhpl",
+                      "name": "TitleArea",
+                      "width": 200,
+                      "height": 55,
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "e1yfv",
+                          "name": "MainTitle",
+                          "fill": "$color-text-primary",
+                          "content": "我的项目",
+                          "fontFamily": "Inter",
+                          "fontSize": 22,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "mOJTI",
+                          "name": "ProjectCount",
+                          "fill": "$color-text-placeholder",
+                          "content": "共 0 个项目",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "zNPsd",
+                      "name": "ButtonArea",
+                      "width": 110,
+                      "height": 36,
+                      "gap": 12,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "2HqAT",
+                          "name": "NewProjectBtn",
+                          "fill": "$color-primary",
+                          "cornerRadius": "$radius-md",
+                          "gap": 6,
+                          "padding": [
+                            8,
+                            16
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon_font",
+                              "id": "58SqE",
+                              "name": "PlusIcon",
+                              "width": 16,
+                              "height": 16,
+                              "iconFontName": "plus",
+                              "iconFontFamily": "lucide",
+                              "fill": "#FFFFFF"
+                            },
+                            {
+                              "type": "text",
+                              "id": "d9pMt",
+                              "name": "BtnText",
+                              "fill": "#FFFFFF",
+                              "content": "新建项目",
+                              "fontFamily": "Inter",
+                              "fontSize": 14,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "iDk2e",
+                  "name": "Toolbar",
+                  "width": 1200,
+                  "height": 58,
+                  "fill": "$color-bg-container",
+                  "cornerRadius": "$radius-lg",
+                  "stroke": {
+                    "align": "inside",
+                    "thickness": 1,
+                    "fill": "$color-border-default"
+                  },
+                  "gap": 12,
+                  "padding": [
+                    12,
+                    16
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "qVb8X",
+                      "name": "SearchArea",
+                      "width": 320,
+                      "height": 34,
+                      "gap": 8,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon_font",
+                          "id": "R9uNE",
+                          "name": "SearchIcon",
+                          "width": 15,
+                          "height": 15,
+                          "iconFontName": "search",
+                          "iconFontFamily": "lucide",
+                          "fill": "$color-text-placeholder"
+                        },
+                        {
+                          "type": "rectangle",
+                          "cornerRadius": "$radius-md",
+                          "id": "A5Zdr",
+                          "name": "SearchInputBg",
+                          "fill": "$color-bg-component",
+                          "width": 280,
+                          "height": 34,
+                          "stroke": {
+                            "align": "inside",
+                            "thickness": 1,
+                            "fill": "$color-border-default"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "id": "jFOXn",
+                          "name": "SearchInput",
+                          "fill": "$color-text-placeholder",
+                          "textGrowth": "fixed-width",
+                          "width": 260,
+                          "content": "搜索项目名称...",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "dIdV4",
+                      "name": "ToolbarSpacer",
+                      "width": 758,
+                      "height": 34
+                    },
+                    {
+                      "type": "frame",
+                      "id": "3gX0d",
+                      "name": "SortBtn",
+                      "width": 94,
+                      "height": 31,
+                      "fill": "$color-bg-container",
+                      "cornerRadius": "$radius-md",
+                      "stroke": {
+                        "align": "inside",
+                        "thickness": 1,
+                        "fill": "$color-border-default"
+                      },
+                      "gap": 4,
+                      "padding": [
+                        6,
+                        12
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "RzgVp",
+                          "name": "SortText",
+                          "fill": "$color-text-secondary",
+                          "content": "最近编辑",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "icon_font",
+                          "id": "WjqEy",
+                          "name": "ChevronIcon",
+                          "width": 13,
+                          "height": 13,
+                          "iconFontName": "chevron-down",
+                          "iconFontFamily": "lucide",
+                          "fill": "$color-text-secondary"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "jQpMa",
+                  "name": "ProjectGrid",
+                  "width": 1200,
+                  "height": 680,
+                  "layout": "vertical",
+                  "gap": 16,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "hQwfc",
+                      "name": "CardRow1",
+                      "width": 1200,
+                      "height": 320,
+                      "gap": 16,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "cXA3w",
+                          "name": "ProjectCard1",
+                          "width": 280,
+                          "height": 320,
+                          "fill": "$color-bg-container",
+                          "cornerRadius": "$radius-xl",
+                          "stroke": {
+                            "align": "inside",
+                            "thickness": 1,
+                            "fill": "$color-border-default"
+                          },
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "DZ1B3",
+                              "name": "Card1Thumbnail",
+                              "width": 280,
+                              "height": 160,
+                              "fill": "#E8F3FF",
+                              "layout": "vertical",
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "Wr3v8",
+                                  "name": "Card1Icon",
+                                  "content": "🛍️",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 48,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "S5FdM",
+                              "name": "Card1Body",
+                              "width": 280,
+                              "height": 160,
+                              "layout": "vertical",
+                              "gap": 12,
+                              "padding": [
+                                14,
+                                16
+                              ],
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "JTelp",
+                                  "name": "Card1TitleRow",
+                                  "width": 248,
+                                  "height": 60,
+                                  "justifyContent": "space_between",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "UAWeX",
+                                      "name": "Card1TitleArea",
+                                      "width": 200,
+                                      "height": 60,
+                                      "layout": "vertical",
+                                      "gap": 4,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "jvgSd",
+                                          "name": "Card1Title",
+                                          "fill": "$color-text-primary",
+                                          "textGrowth": "fixed-width",
+                                          "width": 200,
+                                          "content": "电商 App 原型",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 14,
+                                          "fontWeight": "600"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "nVrci",
+                                          "name": "Card1Desc",
+                                          "fill": "$color-text-placeholder",
+                                          "textGrowth": "fixed-width",
+                                          "width": 200,
+                                          "content": "一个电商应用的原型设计项目",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "iWnuv",
+                                  "name": "Card1Meta",
+                                  "width": 248,
+                                  "height": 20,
+                                  "gap": 12,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "ru2Bx",
+                                      "name": "TimeText1",
+                                      "fill": "$color-text-placeholder",
+                                      "content": "刚刚",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "RqY8v",
+                                      "name": "OwnerText1",
+                                      "fill": "$color-text-placeholder",
+                                      "content": "当前用户",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "oMvSl",
+                          "name": "ProjectCard2",
+                          "width": 280,
+                          "height": 320,
+                          "fill": "$color-bg-container",
+                          "cornerRadius": "$radius-xl",
+                          "stroke": {
+                            "align": "inside",
+                            "thickness": 1,
+                            "fill": "$color-border-default"
+                          },
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "3VicA",
+                              "name": "Card2Thumbnail",
+                              "width": 280,
+                              "height": 160,
+                              "fill": "#F0F9EB",
+                              "layout": "vertical",
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "8ONAa",
+                                  "name": "Card2Icon",
+                                  "content": "📊",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 48,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "KEJ90",
+                              "name": "Card2Body",
+                              "width": 280,
+                              "height": 160,
+                              "layout": "vertical",
+                              "gap": 12,
+                              "padding": [
+                                14,
+                                16
+                              ],
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "QtQdK",
+                                  "name": "Card2TitleRow",
+                                  "width": 248,
+                                  "height": 60,
+                                  "justifyContent": "space_between",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "3XpPt",
+                                      "name": "Card2TitleArea",
+                                      "width": 200,
+                                      "height": 60,
+                                      "layout": "vertical",
+                                      "gap": 4,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "HDlAC",
+                                          "name": "Card2Title",
+                                          "fill": "$color-text-primary",
+                                          "textGrowth": "fixed-width",
+                                          "width": 200,
+                                          "content": "数据看板",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 14,
+                                          "fontWeight": "600"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "eudYU",
+                                          "name": "Card2Desc",
+                                          "fill": "$color-text-placeholder",
+                                          "textGrowth": "fixed-width",
+                                          "width": 200,
+                                          "content": "展示销售数据和用户增长",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "713Yq",
+                                  "name": "Card2Meta",
+                                  "width": 248,
+                                  "height": 20,
+                                  "gap": 12,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "08bn8",
+                                      "name": "TimeText2",
+                                      "fill": "$color-text-placeholder",
+                                      "content": "2小时前",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "isWTA",
+                                      "name": "OwnerText2",
+                                      "fill": "$color-text-placeholder",
+                                      "content": "当前用户",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "h4Ih4",
+                          "name": "ProjectCard3",
+                          "width": 280,
+                          "height": 320,
+                          "fill": "$color-bg-container",
+                          "cornerRadius": "$radius-xl",
+                          "stroke": {
+                            "align": "inside",
+                            "thickness": 1,
+                            "fill": "$color-border-default"
+                          },
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "pljZ7",
+                              "name": "Card3Thumbnail",
+                              "width": 280,
+                              "height": 160,
+                              "fill": "#FEF3E2",
+                              "layout": "vertical",
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "YRs7m",
+                                  "name": "Card3Icon",
+                                  "content": "💬",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 48,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "emWmx",
+                              "name": "Card3Body",
+                              "width": 280,
+                              "height": 160,
+                              "layout": "vertical",
+                              "gap": 12,
+                              "padding": [
+                                14,
+                                16
+                              ],
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "i9661",
+                                  "name": "Card3TitleRow",
+                                  "width": 248,
+                                  "height": 60,
+                                  "justifyContent": "space_between",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "nanfP",
+                                      "name": "Card3TitleArea",
+                                      "width": 200,
+                                      "height": 60,
+                                      "layout": "vertical",
+                                      "gap": 4,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "tXBux",
+                                          "name": "Card3Title",
+                                          "fill": "$color-text-primary",
+                                          "textGrowth": "fixed-width",
+                                          "width": 200,
+                                          "content": "社交应用",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 14,
+                                          "fontWeight": "600"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "HbX2E",
+                                          "name": "Card3Desc",
+                                          "fill": "$color-text-placeholder",
+                                          "textGrowth": "fixed-width",
+                                          "width": 200,
+                                          "content": "一个社交平台的原型设计",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "f3WB0",
+                                  "name": "Card3Meta",
+                                  "width": 248,
+                                  "height": 20,
+                                  "gap": 12,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "IgwKB",
+                                      "name": "TimeText3",
+                                      "fill": "$color-text-placeholder",
+                                      "content": "1天前",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "GTf5D",
+                                      "name": "OwnerText3",
+                                      "fill": "$color-text-placeholder",
+                                      "content": "当前用户",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "QYFiN",
+                          "name": "ProjectCard4",
+                          "width": 280,
+                          "height": 320,
+                          "fill": "$color-bg-container",
+                          "cornerRadius": "$radius-xl",
+                          "stroke": {
+                            "align": "inside",
+                            "thickness": 1,
+                            "fill": "$color-border-default"
+                          },
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "vaUZi",
+                              "name": "Card4Thumbnail",
+                              "width": 280,
+                              "height": 160,
+                              "fill": "#F4E8FF",
+                              "layout": "vertical",
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "hhtEZ",
+                                  "name": "Card4Icon",
+                                  "content": "📚",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 48,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "Vs0tw",
+                              "name": "Card4Body",
+                              "width": 280,
+                              "height": 160,
+                              "layout": "vertical",
+                              "gap": 12,
+                              "padding": [
+                                14,
+                                16
+                              ],
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "R496u",
+                                  "name": "Card4TitleRow",
+                                  "width": 248,
+                                  "height": 60,
+                                  "justifyContent": "space_between",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "GHHAs",
+                                      "name": "Card4TitleArea",
+                                      "width": 200,
+                                      "height": 60,
+                                      "layout": "vertical",
+                                      "gap": 4,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "hJFth",
+                                          "name": "Card4Title",
+                                          "fill": "$color-text-primary",
+                                          "textGrowth": "fixed-width",
+                                          "width": 200,
+                                          "content": "教育平台",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 14,
+                                          "fontWeight": "600"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "6pMSp",
+                                          "name": "Card4Desc",
+                                          "fill": "$color-text-placeholder",
+                                          "textGrowth": "fixed-width",
+                                          "width": 200,
+                                          "content": "在线教育应用的原型",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "HjIpH",
+                                  "name": "Card4Meta",
+                                  "width": 248,
+                                  "height": 20,
+                                  "gap": 12,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "qHh8Q",
+                                      "name": "TimeText4",
+                                      "fill": "$color-text-placeholder",
+                                      "content": "3天前",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "DULTB",
+                                      "name": "OwnerText4",
+                                      "fill": "$color-text-placeholder",
+                                      "content": "当前用户",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "NkuLi",
+      "x": 0,
+      "y": 2000,
+      "name": "ProjectList - 100% Original",
+      "width": 1440,
+      "height": 900,
+      "fill": "#F3F3F3",
+      "layout": "vertical",
+      "children": [
+        {
+          "type": "frame",
+          "id": "MZMo5",
+          "name": "Header",
+          "width": 1440,
+          "height": 56,
+          "fill": "#FFFFFF",
+          "stroke": {
+            "align": "inside",
+            "thickness": 1,
+            "fill": "#E7E7E7"
+          },
+          "gap": 8,
+          "padding": [
+            0,
+            24
+          ],
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "frame",
+              "id": "8hYrg",
+              "name": "LogoArea",
+              "gap": 8,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "cornerRadius": 6,
+                  "id": "ccpJI",
+                  "name": "LogoBox",
+                  "fill": "$color-primary",
+                  "width": 28,
+                  "height": 28
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "200Yk",
+              "name": "HeaderSpacer",
+              "width": 1229,
+              "height": 56
+            },
+            {
+              "type": "frame",
+              "id": "61vfI",
+              "name": "UserArea",
+              "gap": 12,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "ellipse",
+                  "id": "SLY9o",
+                  "name": "Avatar",
+                  "fill": {
+                    "type": "gradient",
+                    "gradientType": "linear",
+                    "enabled": true,
+                    "rotation": 135,
+                    "size": {
+                      "height": 1
+                    },
+                    "colors": [
+                      {
+                        "color": "#0052D9",
+                        "position": 0
+                      },
+                      {
+                        "color": "#00A3FF",
+                        "position": 1
+                      }
+                    ]
+                  },
+                  "width": 32,
+                  "height": 32
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "GSucm",
+          "name": "MainContent",
+          "width": 1440,
+          "height": 844,
+          "layout": "vertical",
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "frame",
+              "id": "agAqy",
+              "name": "ContentWrapper",
+              "width": 1200,
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 24,
+              "padding": [
+                32,
+                0
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "VC0i5",
+                  "name": "PageHeader",
+                  "width": 1200,
+                  "height": 55,
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "vKxQm",
+                      "name": "TitleArea",
+                      "width": 200,
+                      "height": 55,
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "UyeES",
+                          "name": "MainTitle",
+                          "fill": "#242424",
+                          "content": "我的项目",
+                          "fontFamily": "Inter",
+                          "fontSize": 22,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "PctlV",
+                          "name": "ProjectCount",
+                          "fill": "#888888",
+                          "content": "共 0 个项目",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "n9ZhC",
+                      "name": "ButtonArea",
+                      "width": 110,
+                      "height": 36,
+                      "gap": 12,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "m4g16",
+                          "name": "NewProjectBtn",
+                          "fill": "#0052D9",
+                          "cornerRadius": 6,
+                          "gap": 6,
+                          "padding": [
+                            8,
+                            16
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon_font",
+                              "id": "xrkqM",
+                              "name": "PlusIcon",
+                              "width": 16,
+                              "height": 16,
+                              "iconFontName": "plus",
+                              "iconFontFamily": "lucide",
+                              "fill": "#FFFFFF"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Enzep",
+                              "name": "BtnText",
+                              "fill": "#FFFFFF",
+                              "content": "新建项目",
+                              "fontFamily": "Inter",
+                              "fontSize": 14,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "OX8pf",
+                  "name": "Toolbar",
+                  "width": 1200,
+                  "height": 58,
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 8,
+                  "stroke": {
+                    "align": "inside",
+                    "thickness": 1,
+                    "fill": "#E7E7E7"
+                  },
+                  "gap": 12,
+                  "padding": [
+                    12,
+                    16
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "jCnpx",
+                      "name": "SearchArea",
+                      "width": 320,
+                      "height": 34,
+                      "gap": 8,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon_font",
+                          "id": "4JfnO",
+                          "name": "SearchIcon",
+                          "width": 15,
+                          "height": 15,
+                          "iconFontName": "search",
+                          "iconFontFamily": "lucide",
+                          "fill": "#888888"
+                        },
+                        {
+                          "type": "rectangle",
+                          "cornerRadius": 6,
+                          "id": "MxhOS",
+                          "name": "SearchInputBg",
+                          "fill": "#F9F9F9",
+                          "width": 280,
+                          "height": 34,
+                          "stroke": {
+                            "align": "inside",
+                            "thickness": 1,
+                            "fill": "#E7E7E7"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "id": "feIdz",
+                          "name": "SearchInput",
+                          "fill": "#888888",
+                          "textGrowth": "fixed-width",
+                          "width": 260,
+                          "content": "搜索项目名称...",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "lgrc2",
+                      "name": "ToolbarSpacer",
+                      "width": 758,
+                      "height": 34
+                    },
+                    {
+                      "type": "frame",
+                      "id": "QErbL",
+                      "name": "SortBtn",
+                      "width": 94,
+                      "height": 31,
+                      "fill": "#FFFFFF",
+                      "cornerRadius": 6,
+                      "stroke": {
+                        "align": "inside",
+                        "thickness": 1,
+                        "fill": "#E7E7E7"
+                      },
+                      "gap": 4,
+                      "padding": [
+                        6,
+                        12
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "xqkrv",
+                          "name": "SortText",
+                          "fill": "#4A4A4A",
+                          "content": "最近编辑",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "icon_font",
+                          "id": "RVJBv",
+                          "name": "ChevronIcon",
+                          "width": 13,
+                          "height": 13,
+                          "iconFontName": "chevron-down",
+                          "iconFontFamily": "lucide",
+                          "fill": "#4A4A4A"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "l0Rl2",
+                  "name": "ProjectGrid",
+                  "width": 1200,
+                  "height": 680,
+                  "layout": "vertical",
+                  "gap": 16,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "MF5du",
+                      "name": "CardRow1",
+                      "width": 1200,
+                      "height": 320,
+                      "gap": 16,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "5N4hN",
+                          "name": "ProjectCard1",
+                          "width": 280,
+                          "height": 320,
+                          "fill": "#FFFFFF",
+                          "cornerRadius": 10,
+                          "stroke": {
+                            "align": "inside",
+                            "thickness": 1,
+                            "fill": "#E7E7E7"
+                          },
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "tTsTv",
+                              "name": "Card1Thumbnail",
+                              "width": 280,
+                              "height": 160,
+                              "fill": "#E8F3FF",
+                              "layout": "vertical",
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "LXTkw",
+                                  "name": "Card1Icon",
+                                  "content": "🛍️",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 48,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "8FO7Q",
+                              "name": "Card1Body",
+                              "width": 280,
+                              "height": 160,
+                              "layout": "vertical",
+                              "gap": 12,
+                              "padding": [
+                                14,
+                                16
+                              ],
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "d10Se",
+                                  "name": "Card1TitleRow",
+                                  "width": 248,
+                                  "height": 60,
+                                  "justifyContent": "space_between",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "IcwmC",
+                                      "name": "Card1TitleArea",
+                                      "width": 200,
+                                      "height": 60,
+                                      "layout": "vertical",
+                                      "gap": 4,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "3W66Y",
+                                          "name": "Card1Title",
+                                          "fill": "#242424",
+                                          "textGrowth": "fixed-width",
+                                          "width": 200,
+                                          "content": "电商 App 原型",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 14,
+                                          "fontWeight": "600"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "g6Enu",
+                                          "name": "Card1Desc",
+                                          "fill": "#888888",
+                                          "textGrowth": "fixed-width",
+                                          "width": 200,
+                                          "content": "一个电商应用的原型设计项目",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "d5QUI",
+                                  "name": "Card1Meta",
+                                  "width": 248,
+                                  "height": 20,
+                                  "gap": 12,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "k6eJk",
+                                      "name": "TimeText1",
+                                      "fill": "#888888",
+                                      "content": "刚刚",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "DAL2Z",
+                                      "name": "OwnerText1",
+                                      "fill": "#888888",
+                                      "content": "当前用户",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "69wUC",
+                          "name": "ProjectCard2",
+                          "width": 280,
+                          "height": 320,
+                          "fill": "#FFFFFF",
+                          "cornerRadius": 10,
+                          "stroke": {
+                            "align": "inside",
+                            "thickness": 1,
+                            "fill": "#E7E7E7"
+                          },
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "jtP01",
+                              "name": "Card2Thumbnail",
+                              "width": 280,
+                              "height": 160,
+                              "fill": "#F0F9EB",
+                              "layout": "vertical",
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "ndpcZ",
+                                  "name": "Card2Icon",
+                                  "content": "📊",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 48,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "4Xn5d",
+                              "name": "Card2Body",
+                              "width": 280,
+                              "height": 160,
+                              "layout": "vertical",
+                              "gap": 12,
+                              "padding": [
+                                14,
+                                16
+                              ],
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "Bz5RZ",
+                                  "name": "Card2TitleRow",
+                                  "width": 248,
+                                  "height": 60,
+                                  "justifyContent": "space_between",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "x4Oat",
+                                      "name": "Card2TitleArea",
+                                      "width": 200,
+                                      "height": 60,
+                                      "layout": "vertical",
+                                      "gap": 4,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "IzVso",
+                                          "name": "Card2Title",
+                                          "fill": "#242424",
+                                          "textGrowth": "fixed-width",
+                                          "width": 200,
+                                          "content": "数据看板",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 14,
+                                          "fontWeight": "600"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "2PcXx",
+                                          "name": "Card2Desc",
+                                          "fill": "#888888",
+                                          "textGrowth": "fixed-width",
+                                          "width": 200,
+                                          "content": "展示销售数据和用户增长",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "wLKbn",
+                                  "name": "Card2Meta",
+                                  "width": 248,
+                                  "height": 20,
+                                  "gap": 12,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "ikDTr",
+                                      "name": "TimeText2",
+                                      "fill": "#888888",
+                                      "content": "2小时前",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "880k0",
+                                      "name": "OwnerText2",
+                                      "fill": "#888888",
+                                      "content": "当前用户",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "3hkyi",
+                          "name": "ProjectCard3",
+                          "width": 280,
+                          "height": 320,
+                          "fill": "#FFFFFF",
+                          "cornerRadius": 10,
+                          "stroke": {
+                            "align": "inside",
+                            "thickness": 1,
+                            "fill": "#E7E7E7"
+                          },
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "DmSqP",
+                              "name": "Card3Thumbnail",
+                              "width": 280,
+                              "height": 160,
+                              "fill": "#FEF3E2",
+                              "layout": "vertical",
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "Jzr83",
+                                  "name": "Card3Icon",
+                                  "content": "💬",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 48,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "kNmrA",
+                              "name": "Card3Body",
+                              "width": 280,
+                              "height": 160,
+                              "layout": "vertical",
+                              "gap": 12,
+                              "padding": [
+                                14,
+                                16
+                              ],
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "tL65u",
+                                  "name": "Card3TitleRow",
+                                  "width": 248,
+                                  "height": 60,
+                                  "justifyContent": "space_between",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "CNYmy",
+                                      "name": "Card3TitleArea",
+                                      "width": 200,
+                                      "height": 60,
+                                      "layout": "vertical",
+                                      "gap": 4,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "cTgoc",
+                                          "name": "Card3Title",
+                                          "fill": "#242424",
+                                          "textGrowth": "fixed-width",
+                                          "width": 200,
+                                          "content": "社交应用",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 14,
+                                          "fontWeight": "600"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "RdHZk",
+                                          "name": "Card3Desc",
+                                          "fill": "#888888",
+                                          "textGrowth": "fixed-width",
+                                          "width": 200,
+                                          "content": "一个社交平台的原型设计",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "1EV6J",
+                                  "name": "Card3Meta",
+                                  "width": 248,
+                                  "height": 20,
+                                  "gap": 12,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "H7cj2",
+                                      "name": "TimeText3",
+                                      "fill": "#888888",
+                                      "content": "1天前",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "dSwms",
+                                      "name": "OwnerText3",
+                                      "fill": "#888888",
+                                      "content": "当前用户",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "hb2Kp",
+                          "name": "ProjectCard4",
+                          "width": 280,
+                          "height": 320,
+                          "fill": "#FFFFFF",
+                          "cornerRadius": 10,
+                          "stroke": {
+                            "align": "inside",
+                            "thickness": 1,
+                            "fill": "#E7E7E7"
+                          },
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "gDBqX",
+                              "name": "Card4Thumbnail",
+                              "width": 280,
+                              "height": 160,
+                              "fill": "#F4E8FF",
+                              "layout": "vertical",
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "9g4Hg",
+                                  "name": "Card4Icon",
+                                  "content": "📚",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 48,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "dytiO",
+                              "name": "Card4Body",
+                              "width": 280,
+                              "height": 160,
+                              "layout": "vertical",
+                              "gap": 12,
+                              "padding": [
+                                14,
+                                16
+                              ],
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "dqUL9",
+                                  "name": "Card4TitleRow",
+                                  "width": 248,
+                                  "height": 60,
+                                  "justifyContent": "space_between",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "qTsRb",
+                                      "name": "Card4TitleArea",
+                                      "width": 200,
+                                      "height": 60,
+                                      "layout": "vertical",
+                                      "gap": 4,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "H2MId",
+                                          "name": "Card4Title",
+                                          "fill": "#242424",
+                                          "textGrowth": "fixed-width",
+                                          "width": 200,
+                                          "content": "教育平台",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 14,
+                                          "fontWeight": "600"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "2Xaro",
+                                          "name": "Card4Desc",
+                                          "fill": "#888888",
+                                          "textGrowth": "fixed-width",
+                                          "width": 200,
+                                          "content": "在线教育应用的原型",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Xh1fc",
+                                  "name": "Card4Meta",
+                                  "width": 248,
+                                  "height": 20,
+                                  "gap": 12,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "wGSNS",
+                                      "name": "TimeText4",
+                                      "fill": "#888888",
+                                      "content": "3天前",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "zUKRb",
+                                      "name": "OwnerText4",
+                                      "fill": "#888888",
+                                      "content": "当前用户",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "FnqXL",
+      "x": 3980,
+      "y": 0,
+      "name": "ProjectList - With Mock Data",
+      "width": 1440,
+      "height": 1200,
+      "fill": "#F3F3F3",
+      "layout": "vertical",
+      "children": [
+        {
+          "type": "frame",
+          "id": "Ueswy",
+          "name": "Header",
+          "width": 1440,
+          "height": 56,
+          "fill": "#FFFFFF",
+          "stroke": {
+            "align": "inside",
+            "thickness": 1,
+            "fill": "#E7E7E7"
+          },
+          "gap": 8,
+          "padding": [
+            0,
+            24
+          ],
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "frame",
+              "id": "sGgKf",
+              "name": "LogoArea",
+              "gap": 8,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "cornerRadius": 6,
+                  "id": "8NF07",
+                  "name": "LogoBox",
+                  "fill": "#0052D9",
+                  "width": 28,
+                  "height": 28
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "OTCKW",
+              "name": "HeaderSpacer",
+              "width": 1000,
+              "height": 56
+            },
+            {
+              "type": "frame",
+              "id": "c5MJo",
+              "name": "UserArea",
+              "gap": 12,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "ellipse",
+                  "id": "wMXye",
+                  "name": "Avatar",
+                  "fill": {
+                    "type": "gradient",
+                    "gradientType": "linear",
+                    "enabled": true,
+                    "rotation": 135,
+                    "size": {
+                      "height": 1
+                    },
+                    "colors": [
+                      {
+                        "color": "#0052D9",
+                        "position": 0
+                      },
+                      {
+                        "color": "#00A3FF",
+                        "position": 1
+                      }
+                    ]
+                  },
+                  "width": 32,
+                  "height": 32
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "nPmds",
+          "name": "MainContent",
+          "width": 1440,
+          "height": 1144,
+          "layout": "vertical",
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "frame",
+              "id": "GGuzD",
+              "name": "ContentWrapper",
+              "width": 1200,
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 24,
+              "padding": [
+                32,
+                0
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "9q9eu",
+                  "name": "PageHeader",
+                  "width": 1200,
+                  "height": 55,
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "6WAXr",
+                      "name": "TitleArea",
+                      "width": 200,
+                      "height": 55,
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "JFdc2",
+                          "name": "MainTitle",
+                          "fill": "#242424",
+                          "content": "我的项目",
+                          "fontFamily": "Inter",
+                          "fontSize": 22,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "NdeJ7",
+                          "name": "ProjectCount",
+                          "fill": "#888888",
+                          "content": "共 6 个项目",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "9rCFw",
+                      "name": "ButtonArea",
+                      "width": 110,
+                      "height": 36,
+                      "gap": 12,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Lz5HC",
+                          "name": "NewProjectBtn",
+                          "fill": "#0052D9",
+                          "cornerRadius": 6,
+                          "gap": 6,
+                          "padding": [
+                            8,
+                            16
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon_font",
+                              "id": "CTd1H",
+                              "name": "PlusIcon",
+                              "width": 16,
+                              "height": 16,
+                              "iconFontName": "plus",
+                              "iconFontFamily": "lucide",
+                              "fill": "#FFFFFF"
+                            },
+                            {
+                              "type": "text",
+                              "id": "uXuT5",
+                              "name": "BtnText",
+                              "fill": "#FFFFFF",
+                              "content": "新建项目",
+                              "fontFamily": "Inter",
+                              "fontSize": 14,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "GjjwZ",
+                  "name": "Toolbar",
+                  "width": 1200,
+                  "height": 58,
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 8,
+                  "stroke": {
+                    "align": "inside",
+                    "thickness": 1,
+                    "fill": "#E7E7E7"
+                  },
+                  "gap": 12,
+                  "padding": [
+                    12,
+                    16
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "ENeDg",
+                      "name": "SearchArea",
+                      "width": 320,
+                      "height": 34,
+                      "gap": 8,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon_font",
+                          "id": "wyb4Q",
+                          "name": "SearchIcon",
+                          "width": 15,
+                          "height": 15,
+                          "iconFontName": "search",
+                          "iconFontFamily": "lucide",
+                          "fill": "#888888"
+                        },
+                        {
+                          "type": "rectangle",
+                          "cornerRadius": 6,
+                          "id": "9wScm",
+                          "name": "SearchInputBg",
+                          "fill": "#F9F9F9",
+                          "width": 280,
+                          "height": 34,
+                          "stroke": {
+                            "align": "inside",
+                            "thickness": 1,
+                            "fill": "#E7E7E7"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "id": "t7egl",
+                          "name": "SearchInput",
+                          "fill": "#888888",
+                          "textGrowth": "fixed-width",
+                          "width": 260,
+                          "content": "搜索项目名称...",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "BxhF3",
+                      "name": "ToolbarSpacer",
+                      "width": 758,
+                      "height": 34
+                    },
+                    {
+                      "type": "frame",
+                      "id": "wDnTv",
+                      "name": "SortBtn",
+                      "width": 94,
+                      "height": 31,
+                      "fill": "#FFFFFF",
+                      "cornerRadius": 6,
+                      "stroke": {
+                        "align": "inside",
+                        "thickness": 1,
+                        "fill": "#E7E7E7"
+                      },
+                      "gap": 4,
+                      "padding": [
+                        6,
+                        12
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "oPJkC",
+                          "name": "SortText",
+                          "fill": "#4A4A4A",
+                          "content": "最近编辑",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "icon_font",
+                          "id": "jgxN6",
+                          "name": "ChevronIcon",
+                          "width": 13,
+                          "height": 13,
+                          "iconFontName": "chevron-down",
+                          "iconFontFamily": "lucide",
+                          "fill": "#4A4A4A"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "m4zqm",
+                  "name": "ProjectGrid",
+                  "width": 1200,
+                  "height": 1000,
+                  "layout": "vertical",
+                  "gap": 16,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "BBrDJ",
+                      "name": "CardRow1",
+                      "width": 1200,
+                      "height": 320,
+                      "gap": 16,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "cEHEf",
+                          "name": "ProjectCard1",
+                          "width": 280,
+                          "height": 320,
+                          "fill": "#FFFFFF",
+                          "cornerRadius": 10,
+                          "stroke": {
+                            "align": "inside",
+                            "thickness": 1,
+                            "fill": "#E7E7E7"
+                          },
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "YvvxB",
+                              "name": "Card1Thumbnail",
+                              "width": 280,
+                              "height": 160,
+                              "fill": "#E8F3FF",
+                              "layout": "vertical",
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "XXDP1",
+                                  "name": "Card1Icon",
+                                  "content": "🛍️",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 48,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "XkbQm",
+                              "name": "Card1Body",
+                              "width": 280,
+                              "height": 160,
+                              "layout": "vertical",
+                              "gap": 12,
+                              "padding": [
+                                14,
+                                16
+                              ],
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "CWGNi",
+                                  "name": "Card1TitleRow",
+                                  "width": 248,
+                                  "height": 60,
+                                  "justifyContent": "space_between",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "LIUz3",
+                                      "name": "Card1TitleArea",
+                                      "width": 200,
+                                      "height": 60,
+                                      "layout": "vertical",
+                                      "gap": 4,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "juMOk",
+                                          "name": "Card1Title",
+                                          "fill": "#242424",
+                                          "textGrowth": "fixed-width",
+                                          "width": 200,
+                                          "content": "电商购物 App",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 14,
+                                          "fontWeight": "600"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "tSUDm",
+                                          "name": "Card1Desc",
+                                          "fill": "#888888",
+                                          "textGrowth": "fixed-width",
+                                          "width": 200,
+                                          "content": "移动端电商原型，包含商品列表、购物车、结算流程",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "HT8eg",
+                                  "name": "Card1Meta",
+                                  "width": 248,
+                                  "height": 20,
+                                  "gap": 12,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "Jc5UZ",
+                                      "name": "TimeText1",
+                                      "fill": "#888888",
+                                      "content": "2026-04-17 14:32",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "2Tpta",
+                                      "name": "OwnerText1",
+                                      "fill": "#888888",
+                                      "content": "张伟",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "0Vja4",
+                                      "name": "NodeCount1",
+                                      "gap": 2,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "HlZz4",
+                                          "name": "NodeCountText1",
+                                          "fill": "#888888",
+                                          "content": "24节点",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 11,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "C4oZF",
+                          "name": "ProjectCard2",
+                          "width": 280,
+                          "height": 320,
+                          "fill": "#FFFFFF",
+                          "cornerRadius": 10,
+                          "stroke": {
+                            "align": "inside",
+                            "thickness": 1,
+                            "fill": "#E7E7E7"
+                          },
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "N21P5",
+                              "name": "Card2Thumbnail",
+                              "width": 280,
+                              "height": 160,
+                              "fill": "#F0F9EB",
+                              "layout": "vertical",
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "Zjrjn",
+                                  "name": "Card2Icon",
+                                  "content": "📊",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 48,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "yCv9m",
+                              "name": "Card2Body",
+                              "width": 280,
+                              "height": 160,
+                              "layout": "vertical",
+                              "gap": 12,
+                              "padding": [
+                                14,
+                                16
+                              ],
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "zeWH9",
+                                  "name": "Card2TitleRow",
+                                  "width": 248,
+                                  "height": 60,
+                                  "justifyContent": "space_between",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "ATDCS",
+                                      "name": "Card2TitleArea",
+                                      "width": 200,
+                                      "height": 60,
+                                      "layout": "vertical",
+                                      "gap": 4,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "DY6HS",
+                                          "name": "Card2Title",
+                                          "fill": "#242424",
+                                          "textGrowth": "fixed-width",
+                                          "width": 200,
+                                          "content": "企业管理后台",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 14,
+                                          "fontWeight": "600"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "CKllU",
+                                          "name": "Card2Desc",
+                                          "fill": "#888888",
+                                          "textGrowth": "fixed-width",
+                                          "width": 200,
+                                          "content": "B端数据管理系统，包含报表看板与权限管理模块",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "XD6oK",
+                                  "name": "Card2Meta",
+                                  "width": 248,
+                                  "height": 20,
+                                  "gap": 12,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "yM65L",
+                                      "name": "TimeText2",
+                                      "fill": "#888888",
+                                      "content": "2026-04-16 09:15",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "acb56",
+                                      "name": "OwnerText2",
+                                      "fill": "#888888",
+                                      "content": "李娜",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "jTROZ",
+                                      "name": "NodeCount2",
+                                      "gap": 2,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "OnnUk",
+                                          "name": "NodeCountText2",
+                                          "fill": "#888888",
+                                          "content": "48节点",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 11,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "6XC02",
+                          "name": "ProjectCard3",
+                          "width": 280,
+                          "height": 320,
+                          "fill": "#FFFFFF",
+                          "cornerRadius": 10,
+                          "stroke": {
+                            "align": "inside",
+                            "thickness": 1,
+                            "fill": "#E7E7E7"
+                          },
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "2kciG",
+                              "name": "Card3Thumbnail",
+                              "width": 280,
+                              "height": 160,
+                              "fill": "#FEF3E2",
+                              "layout": "vertical",
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "fOt73",
+                                  "name": "Card3Icon",
+                                  "content": "💬",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 48,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "vrAMT",
+                              "name": "Card3Body",
+                              "width": 280,
+                              "height": 160,
+                              "layout": "vertical",
+                              "gap": 12,
+                              "padding": [
+                                14,
+                                16
+                              ],
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "qIkxp",
+                                  "name": "Card3TitleRow",
+                                  "width": 248,
+                                  "height": 60,
+                                  "justifyContent": "space_between",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "wQmiA",
+                                      "name": "Card3TitleArea",
+                                      "width": 200,
+                                      "height": 60,
+                                      "layout": "vertical",
+                                      "gap": 4,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "vLaJG",
+                                          "name": "Card3Title",
+                                          "fill": "#242424",
+                                          "textGrowth": "fixed-width",
+                                          "width": 200,
+                                          "content": "社交媒体平台",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 14,
+                                          "fontWeight": "600"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "sjHFg",
+                                          "name": "Card3Desc",
+                                          "fill": "#888888",
+                                          "textGrowth": "fixed-width",
+                                          "width": 200,
+                                          "content": "面向年轻用户的内容分享与互动平台原型设计",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "3Fw6j",
+                                  "name": "Card3Meta",
+                                  "width": 248,
+                                  "height": 20,
+                                  "gap": 12,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "FTS2P",
+                                      "name": "TimeText3",
+                                      "fill": "#888888",
+                                      "content": "2026-04-15 18:50",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "8A3Qx",
+                                      "name": "OwnerText3",
+                                      "fill": "#888888",
+                                      "content": "王芳",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "uh5At",
+                                      "name": "NodeCount3",
+                                      "gap": 2,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "WJi0O",
+                                          "name": "NodeCountText3",
+                                          "fill": "#888888",
+                                          "content": "36节点",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 11,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "WjSVz",
+                      "name": "CardRow2",
+                      "width": 1200,
+                      "height": 320,
+                      "gap": 16,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "cZB82",
+                          "name": "ProjectCard4",
+                          "width": 280,
+                          "height": 320,
+                          "fill": "#FFFFFF",
+                          "cornerRadius": 10,
+                          "stroke": {
+                            "align": "inside",
+                            "thickness": 1,
+                            "fill": "#E7E7E7"
+                          },
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "bltgg",
+                              "name": "Card4Thumbnail",
+                              "width": 280,
+                              "height": 160,
+                              "fill": "#F4E8FF",
+                              "layout": "vertical",
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "YKNl9",
+                                  "name": "Card4Icon",
+                                  "content": "📚",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 48,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "XDupn",
+                              "name": "Card4Body",
+                              "width": 280,
+                              "height": 160,
+                              "layout": "vertical",
+                              "gap": 12,
+                              "padding": [
+                                14,
+                                16
+                              ],
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "izwGr",
+                                  "name": "Card4TitleRow",
+                                  "width": 248,
+                                  "height": 60,
+                                  "justifyContent": "space_between",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "Aq51v",
+                                      "name": "Card4TitleArea",
+                                      "width": 200,
+                                      "height": 60,
+                                      "layout": "vertical",
+                                      "gap": 4,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "dqUoV",
+                                          "name": "Card4Title",
+                                          "fill": "#242424",
+                                          "textGrowth": "fixed-width",
+                                          "width": 200,
+                                          "content": "在线教育平台",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 14,
+                                          "fontWeight": "600"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "c6z9A",
+                                          "name": "Card4Desc",
+                                          "fill": "#888888",
+                                          "textGrowth": "fixed-width",
+                                          "width": 200,
+                                          "content": "课程学习与直播互动一体化的教育产品原型",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "CzHd6",
+                                  "name": "Card4Meta",
+                                  "width": 248,
+                                  "height": 20,
+                                  "gap": 12,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "agBLv",
+                                      "name": "TimeText4",
+                                      "fill": "#888888",
+                                      "content": "2026-04-14 11:20",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "7dy5H",
+                                      "name": "OwnerText4",
+                                      "fill": "#888888",
+                                      "content": "刘洋",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "SNsa8",
+                                      "name": "NodeCount4",
+                                      "gap": 2,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "uNksh",
+                                          "name": "NodeCountText4",
+                                          "fill": "#888888",
+                                          "content": "31节点",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 11,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "zrGg7",
+                          "name": "ProjectCard5",
+                          "width": 280,
+                          "height": 320,
+                          "fill": "#FFFFFF",
+                          "cornerRadius": 10,
+                          "stroke": {
+                            "align": "inside",
+                            "thickness": 1,
+                            "fill": "#E7E7E7"
+                          },
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "6pRLE",
+                              "name": "Card5Thumbnail",
+                              "width": 280,
+                              "height": 160,
+                              "fill": "#E2F5FB",
+                              "layout": "vertical",
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "ZrTCY",
+                                  "name": "Card5Icon",
+                                  "content": "🏠",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 48,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "ADWPI",
+                              "name": "Card5Body",
+                              "width": 280,
+                              "height": 160,
+                              "layout": "vertical",
+                              "gap": 12,
+                              "padding": [
+                                14,
+                                16
+                              ],
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "44MlH",
+                                  "name": "Card5TitleRow",
+                                  "width": 248,
+                                  "height": 60,
+                                  "justifyContent": "space_between",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "hWbop",
+                                      "name": "Card5TitleArea",
+                                      "width": 200,
+                                      "height": 60,
+                                      "layout": "vertical",
+                                      "gap": 4,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "vHpE1",
+                                          "name": "Card5Title",
+                                          "fill": "#242424",
+                                          "textGrowth": "fixed-width",
+                                          "width": 200,
+                                          "content": "智能家居控制",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 14,
+                                          "fontWeight": "600"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "tdICP",
+                                          "name": "Card5Desc",
+                                          "fill": "#888888",
+                                          "textGrowth": "fixed-width",
+                                          "width": 200,
+                                          "content": "IoT 设备统一管理与智能场景配置界面",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "8DFJj",
+                                  "name": "Card5Meta",
+                                  "width": 248,
+                                  "height": 20,
+                                  "gap": 12,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "0wfEr",
+                                      "name": "TimeText5",
+                                      "fill": "#888888",
+                                      "content": "2026-04-13 16:45",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "2U7ql",
+                                      "name": "OwnerText5",
+                                      "fill": "#888888",
+                                      "content": "陈静",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "jfvfF",
+                                      "name": "NodeCount5",
+                                      "gap": 2,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "uxqHC",
+                                          "name": "NodeCountText5",
+                                          "fill": "#888888",
+                                          "content": "19节点",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 11,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "1syxo",
+                          "name": "ProjectCard6",
+                          "width": 280,
+                          "height": 320,
+                          "fill": "#FFFFFF",
+                          "cornerRadius": 10,
+                          "stroke": {
+                            "align": "inside",
+                            "thickness": 1,
+                            "fill": "#E7E7E7"
+                          },
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "4TE9N",
+                              "name": "Card6Thumbnail",
+                              "width": 280,
+                              "height": 160,
+                              "fill": "#FFF1E8",
+                              "layout": "vertical",
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "0rODq",
+                                  "name": "Card6Icon",
+                                  "content": "💰",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 48,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "Lx3Cf",
+                              "name": "Card6Body",
+                              "width": 280,
+                              "height": 160,
+                              "layout": "vertical",
+                              "gap": 12,
+                              "padding": [
+                                14,
+                                16
+                              ],
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "A9QCg",
+                                  "name": "Card6TitleRow",
+                                  "width": 248,
+                                  "height": 60,
+                                  "justifyContent": "space_between",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "nmj4n",
+                                      "name": "Card6TitleArea",
+                                      "width": 200,
+                                      "height": 60,
+                                      "layout": "vertical",
+                                      "gap": 4,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "wIBYj",
+                                          "name": "Card6Title",
+                                          "fill": "#242424",
+                                          "textGrowth": "fixed-width",
+                                          "width": 200,
+                                          "content": "金融理财产品",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 14,
+                                          "fontWeight": "600"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "cPgYw",
+                                          "name": "Card6Desc",
+                                          "fill": "#888888",
+                                          "textGrowth": "fixed-width",
+                                          "width": 200,
+                                          "content": "个人资产管理与投资组合展示原型设计",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "cqjAX",
+                                  "name": "Card6Meta",
+                                  "width": 248,
+                                  "height": 20,
+                                  "gap": 12,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "8cjnb",
+                                      "name": "TimeText6",
+                                      "fill": "#888888",
+                                      "content": "2026-04-12 13:30",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "ejB9Q",
+                                      "name": "OwnerText6",
+                                      "fill": "#888888",
+                                      "content": "赵磊",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "qwd3m",
+                                      "name": "NodeCount6",
+                                      "gap": 2,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "uUofj",
+                                          "name": "NodeCountText6",
+                                          "fill": "#888888",
+                                          "content": "27节点",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 11,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variables": {
+    "color-bg-component": {
+      "type": "color",
+      "value": "#F5F5F5"
+    },
+    "color-bg-container": {
+      "type": "color",
+      "value": "#FFFFFF"
+    },
+    "color-bg-page": {
+      "type": "color",
+      "value": "#F3F3F3"
+    },
+    "color-border-default": {
+      "type": "color",
+      "value": "#E7E7E7"
+    },
+    "color-border-light": {
+      "type": "color",
+      "value": "#F0F0F0"
+    },
+    "color-error": {
+      "type": "color",
+      "value": "#E34D59"
+    },
+    "color-primary": {
+      "type": "color",
+      "value": "#0052D9"
+    },
+    "color-success": {
+      "type": "color",
+      "value": "#00A870"
+    },
+    "color-text-placeholder": {
+      "type": "color",
+      "value": "#888888"
+    },
+    "color-text-primary": {
+      "type": "color",
+      "value": "#242424"
+    },
+    "color-text-secondary": {
+      "type": "color",
+      "value": "#4A4A4A"
+    },
+    "color-warning": {
+      "type": "color",
+      "value": "#ED7B2F"
+    },
+    "font-size-2xl": {
+      "type": "number",
+      "value": 22
+    },
+    "font-size-base": {
+      "type": "number",
+      "value": 13
+    },
+    "font-size-lg": {
+      "type": "number",
+      "value": 16
+    },
+    "font-size-md": {
+      "type": "number",
+      "value": 14
+    },
+    "font-size-sm": {
+      "type": "number",
+      "value": 12
+    },
+    "font-size-xl": {
+      "type": "number",
+      "value": 20
+    },
+    "font-size-xs": {
+      "type": "number",
+      "value": 11
+    },
+    "font-weight-medium": {
+      "type": "number",
+      "value": 500
+    },
+    "font-weight-normal": {
+      "type": "number",
+      "value": 400
+    },
+    "font-weight-semibold": {
+      "type": "number",
+      "value": 600
+    },
+    "radius-lg": {
+      "type": "number",
+      "value": 8
+    },
+    "radius-md": {
+      "type": "number",
+      "value": 6
+    },
+    "radius-sm": {
+      "type": "number",
+      "value": 4
+    },
+    "radius-xl": {
+      "type": "number",
+      "value": 10
+    },
+    "spacing-2xl": {
+      "type": "number",
+      "value": 32
+    },
+    "spacing-lg": {
+      "type": "number",
+      "value": 16
+    },
+    "spacing-md": {
+      "type": "number",
+      "value": 12
+    },
+    "spacing-sm": {
+      "type": "number",
+      "value": 8
+    },
+    "spacing-xl": {
+      "type": "number",
+      "value": 24
+    },
+    "spacing-xs": {
+      "type": "number",
+      "value": 4
+    }
+  }
+}

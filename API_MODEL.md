@@ -36,7 +36,8 @@ interface Project {
   id: string;                    // 项目唯一标识
   name: string;                  // 项目名称
   description: string;           // 项目描述
-  localPath: string;             // 项目本地路径
+  workspacePath: string;         // 本地 Workspace 目录路径
+  opencodeProjectId: string;     // OpenCode 项目 ID
   penpotFileId: string;          // Penpot 文件 ID
   createdAt: string;             // 创建时间 (ISO 8601)
   updatedAt: string;             // 更新时间 (ISO 8601)
@@ -121,7 +122,8 @@ interface SSEEvent {
   "id": "project-1",
   "name": "电商 App 原型",
   "description": "一个电商应用的原型设计项目",
-  "localPath": "/Users/bytealiez/Documents/Code/AIPM-manager",
+  "workspacePath": "/Users/bytealiez/AIPM-Workspaces/project-1",
+  "opencodeProjectId": "oc-project-123",
   "penpotFileId": "penpot-file-123",
   "createdAt": "2026-04-18T10:00:00.000Z",
   "updatedAt": "2026-04-18T12:00:00.000Z"
@@ -385,8 +387,6 @@ type SSEEventType =
 
 | 端点 | 方法 | 功能 | 优先级 |
 |------|------|------|--------|
-| `/api/projects` | `GET` | 获取所有项目列表 | 🔴 高 |
-| `/api/projects` | `POST` | 创建新项目 | 🟡 中 |
 | `/api/projects/:projectId` | `PUT` | 更新项目信息 | 🟡 中 |
 | `/api/projects/:projectId` | `DELETE` | 删除项目 | 🟡 中 |
 

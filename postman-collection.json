@@ -1,0 +1,269 @@
+{
+  "info": {
+    "name": "AIPM Manager BFF API",
+    "description": "AIPM Manager 后端 API 接口集合",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "服务信息",
+      "item": [
+        {
+          "name": "获取服务信息",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3001/",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3001",
+              "path": ["/"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "健康检查",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3001/health",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3001",
+              "path": ["health"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "项目管理",
+      "item": [
+        {
+          "name": "获取所有项目",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3001/api/projects",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3001",
+              "path": ["api", "projects"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "创建新项目",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"My Test Project\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3001/api/projects",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3001",
+              "path": ["api", "projects"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "获取单个项目",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3001/api/projects/:projectId",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3001",
+              "path": ["api", "projects", ":projectId"],
+              "variable": [
+                {
+                  "key": "projectId",
+                  "value": "project-1234567890"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "会话管理",
+      "item": [
+        {
+          "name": "获取项目会话列表",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3001/api/projects/:projectId/sessions",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3001",
+              "path": ["api", "projects", ":projectId", "sessions"],
+              "variable": [
+                {
+                  "key": "projectId",
+                  "value": "project-1234567890"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "创建新会话",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Design Session 1\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3001/api/projects/:projectId/sessions",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3001",
+              "path": ["api", "projects", ":projectId", "sessions"],
+              "variable": [
+                {
+                  "key": "projectId",
+                  "value": "project-1234567890"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "获取会话详情",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3001/api/sessions/:sessionId",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3001",
+              "path": ["api", "sessions", ":sessionId"],
+              "variable": [
+                {
+                  "key": "sessionId",
+                  "value": "session-1234567890"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "消息交互",
+      "item": [
+        {
+          "name": "获取会话消息",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3001/api/sessions/:sessionId/messages",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3001",
+              "path": ["api", "sessions", ":sessionId", "messages"],
+              "variable": [
+                {
+                  "key": "sessionId",
+                  "value": "session-1234567890"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "发送消息",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"hello\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3001/api/sessions/:sessionId/messages",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3001",
+              "path": ["api", "sessions", ":sessionId", "messages"],
+              "variable": [
+                {
+                  "key": "sessionId",
+                  "value": "session-1234567890"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "停止执行",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3001/api/sessions/:sessionId/abort",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3001",
+              "path": ["api", "sessions", ":sessionId", "abort"],
+              "variable": [
+                {
+                  "key": "sessionId",
+                  "value": "session-1234567890"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3001"
+    }
+  ]
+}

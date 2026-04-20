@@ -1,58 +1,67 @@
+import { createOpencodeClient } from "@opencode-ai/sdk/v2";
 import type { SSEEvent } from "../types/index.js";
 
 class OpenCodeService {
+  private client: ReturnType<typeof createOpencodeClient> | null = null;
   private eventListeners: Map<string, Set<(event: SSEEvent) => void>> = new Map();
+  private sessionToProjectPath: Map<string, string> = new Map();
+
+  private getClient(projectPath: string) {
+    if (!this.client) {
+      this.client = createOpencodeClient({
+        baseUrl: "http://localhost:4096",
+        directory: projectPath,
+      });
+    }
+    return this.client;
+  }
 
   async createSession(projectPath: string) {
     console.log(`[OpenCode] Creating session for project: ${projectPath}`);
-    const mockOpencodeSessionId = `oc-session-${Date.now()}`;
-    return { id: mockOpencodeSessionId };
+    const client = this.getClient(projectPath);
+    const session = await client.session.create({ directory: projectPath });
+    this.sessionToProjectPath.set(session.id, projectPath);
+    console.log(`[OpenCode] Session created: ${session.id}`);
+    return { id: session.id };
   }
 
   async prompt(sessionId: string, message: string) {
     console.log(`[OpenCode] Sending prompt to session ${sessionId}`);
+    const projectPath = this.sessionToProjectPath.get(sessionId);
+    if (!projectPath) {
+      throw new Error(`No project path found for session ${sessionId}`);
+    }
+
+    const client = this.getClient(projectPath);
+
     this.emitEvent(sessionId, {
       type: "session_updated",
       data: { status: "running" },
     });
 
-    setTimeout(() => {
-      this.emitEvent(sessionId, {
-        type: "tool_call",
-        data: { toolName: "design", input: message },
-      });
-    }, 500);
-
-    let responseContent =
-      "好的，我正在根据您的需求生成原型设计...\n\n已更新页面布局，请在右侧预览区查看效果。如需调整，请告诉我具体的修改意见。";
-
-    let charIndex = 0;
-    const interval = setInterval(() => {
-      charIndex += Math.floor(Math.random() * 4) + 2;
-      const chunk = responseContent.slice(0, charIndex);
-      this.emitEvent(sessionId, {
-        type: "message_delta",
-        data: { messageId: `msg-${Date.now()}`, delta: chunk },
-      });
-
-      if (charIndex >= responseContent.length) {
-        clearInterval(interval);
-        this.emitEvent(sessionId, {
-          type: "session_updated",
-          data: { status: "idle" },
-        });
-      }
-    }, 100);
+    await client.session.prompt({
+      sessionID: sessionId,
+      parts: [{ type: "text", text: message }],
+    });
 
     return { success: true };
   }
 
   async abort(sessionId: string) {
     console.log(`[OpenCode] Aborting session ${sessionId}`);
+    const projectPath = this.sessionToProjectPath.get(sessionId);
+    if (!projectPath) {
+      throw new Error(`No project path found for session ${sessionId}`);
+    }
+
+    const client = this.getClient(projectPath);
+    await client.session.abort({ sessionID: sessionId });
+
     this.emitEvent(sessionId, {
       type: "session_updated",
       data: { status: "stopped" },
     });
+
     return { success: true };
   }
 
@@ -61,9 +70,63 @@ class OpenCodeService {
       this.eventListeners.set(sessionId, new Set());
     }
     this.eventListeners.get(sessionId)!.add(listener);
+
+    const projectPath = this.sessionToProjectPath.get(sessionId);
+    if (projectPath) {
+      const client = this.getClient(projectPath);
+      
+      client.event.subscribe(
+        { directory: projectPath },
+        (event) => {
+          this.translateAndEmitEvent(sessionId, event);
+        }
+      );
+    }
+
     return () => {
       this.eventListeners.get(sessionId)?.delete(listener);
     };
+  }
+
+  private translateAndEmitEvent(sessionId: string, sdkEvent: any) {
+    let sseEvent: SSEEvent | null = null;
+
+    if (sdkEvent.type === "content_delta") {
+      sseEvent = {
+        type: "message_delta",
+        data: {
+          messageId: `msg-${Date.now()}`,
+          delta: sdkEvent.data?.delta || "",
+        },
+      };
+    } else if (sdkEvent.type === "tool_call") {
+      sseEvent = {
+        type: "tool_call",
+        data: {
+          toolName: sdkEvent.data?.toolName || "unknown",
+          input: sdkEvent.data?.input || {},
+        },
+      };
+    } else if (sdkEvent.type === "tool_result") {
+      sseEvent = {
+        type: "tool_result",
+        data: {
+          toolName: sdkEvent.data?.toolName || "unknown",
+          output: sdkEvent.data?.output || {},
+        },
+      };
+    } else if (sdkEvent.type === "status") {
+      sseEvent = {
+        type: "session_updated",
+        data: {
+          status: sdkEvent.data?.status === "idle" ? "idle" : "running",
+        },
+      };
+    }
+
+    if (sseEvent) {
+      this.emitEvent(sessionId, sseEvent);
+    }
   }
 
   private emitEvent(sessionId: string, event: SSEEvent) {

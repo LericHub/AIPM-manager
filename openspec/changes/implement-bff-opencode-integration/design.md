@@ -39,7 +39,7 @@
                               ▼
 ┌─────────────────────────────────────────────────────────────┐
 │                  OpenCode Agent Runtime                    │
-│  - Session2 API                                            │
+│  - Session API                                             │
 │  - Event Stream                                            │
 │  - MCP Servers (Penpot)                                    │
 └─────────────────────────────────────────────────────────────┘
@@ -145,22 +145,25 @@ const { client } = await createOpencode({
 });
 
 // 创建会话
-const session = await client.session2.create({
-  projectPath: project.localPath,
+const session = await client.session.create({
+  directory: project.localPath,
 });
 
 // 发送消息
-await client.session2.prompt(session.id, {
-  message: userMessage,
+await client.session.prompt({
+  sessionID: session.id,
+  parts: [{ type: "text", text: userMessage }]
 });
 
 // 订阅事件
-client.event.subscribe((event) => {
+client.event.subscribe({
+  directory: project.localPath
+}, (event) => {
   // 转发到前端 SSE
 });
 
 // 停止执行
-await client.session2.abort(session.id);
+await client.session.abort({ sessionID: session.id });
 ```
 
 ### 前端状态管理
@@ -169,3 +172,23 @@ await client.session2.abort(session.id);
 - 使用 `fetch` 调用 REST API
 - 使用 `EventSource` 接收 SSE 事件
 - 更新消息列表和会话状态
+
+## OpenCode SDK 使用模式决策
+
+### SDK API 选择
+使用 `client.session`，而非 `client.session2`。
+
+**原因**：
+- SDK 类型定义显示 `client.session` getter 实际返回 `Session2` 类型
+- `Session2` 是稳定版 API
+- 避免未来版本中 `session2` 被移除的风险
+
+### SDK 使用模式决策
+
+**验证阶段（开发环境）**：使用模式 2 - `createOpencodeClient()`
+- 快速验证，不需要管理 server 生命周期
+- 假设 OpenCode server 已通过 CLI 独立运行
+
+**生产环境**：使用模式 1 - `createOpencode()`
+- 一体化部署，自动管理 server 生命周期
+- 简化部署，减少运维复杂度

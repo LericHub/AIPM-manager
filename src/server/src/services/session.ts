@@ -1,4 +1,4 @@
-import * as db from "../db/index.js";
+import * as db from "../db/index-memory.js";
 import { openCodeService } from "./opencode.js";
 import type { Session, ChatMessage, SSEEvent } from "../types/index.js";
 
@@ -15,7 +15,7 @@ export async function createSession(
   
   const project = db.getProjectById(projectId);
   if (project) {
-    const ocSession = await openCodeService.createSession(project.localPath);
+    const ocSession = await openCodeService.createSession(project.workspacePath);
     db.updateSessionOpencodeId(session.id, ocSession.id);
   }
   

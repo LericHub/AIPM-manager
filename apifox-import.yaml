@@ -1,0 +1,508 @@
+openapi: 3.0.0
+info:
+  title: AIPM Manager BFF API
+  description: AIPM Manager 后端 API 接口文档
+  version: 0.1.0
+servers:
+  - url: http://localhost:3001
+    description: 本地开发服务器
+
+paths:
+  /:
+    get:
+      summary: 服务信息
+      description: 获取 BFF 服务的基本信息
+      responses:
+        '200':
+          description: 成功返回服务信息
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  name:
+                    type: string
+                    example: AIPM Manager BFF
+                  version:
+                    type: string
+                    example: 0.1.0
+                  status:
+                    type: string
+                    example: running
+
+  /health:
+    get:
+      summary: 健康检查
+      description: 检查服务是否正常运行
+      responses:
+        '200':
+          description: 服务正常
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  timestamp:
+                    type: string
+                    format: date-time
+
+  /api/projects:
+    get:
+      summary: 获取所有项目
+      description: 获取项目列表
+      responses:
+        '200':
+          description: 成功返回项目列表
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Project'
+        '500':
+          description: 服务器内部错误
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Internal server error
+
+    post:
+      summary: 创建新项目
+      description: 创建一个新的项目
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+              properties:
+                name:
+                  type: string
+                  description: 项目名称
+                  example: My Test Project
+      responses:
+        '201':
+          description: 项目创建成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+        '400':
+          description: 请求参数错误
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Project name is required
+        '500':
+          description: 服务器内部错误
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Failed to create project
+
+  /api/projects/{projectId}:
+    get:
+      summary: 获取单个项目
+      description: 根据项目 ID 获取项目详情
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: 项目 ID
+          example: project-1234567890
+      responses:
+        '200':
+          description: 成功返回项目详情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+        '404':
+          description: 项目未找到
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Project not found
+        '500':
+          description: 服务器内部错误
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Internal server error
+
+  /api/projects/{projectId}/sessions:
+    get:
+      summary: 获取项目的会话列表
+      description: 获取指定项目的所有会话
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: 项目 ID
+      responses:
+        '200':
+          description: 成功返回会话列表
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Session'
+        '500':
+          description: 服务器内部错误
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Internal server error
+
+    post:
+      summary: 为项目创建新会话
+      description: 为指定项目创建一个新的会话
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: 项目 ID
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: 会话名称（可选）
+                  example: Design Session 1
+      responses:
+        '201':
+          description: 会话创建成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '500':
+          description: 服务器内部错误
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Internal server error
+
+  /api/sessions/{sessionId}:
+    get:
+      summary: 获取会话详情
+      description: 根据会话 ID 获取会话详情
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: 会话 ID
+      responses:
+        '200':
+          description: 成功返回会话详情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '404':
+          description: 会话未找到
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Session not found
+        '500':
+          description: 服务器内部错误
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Internal server error
+
+  /api/sessions/{sessionId}/messages:
+    get:
+      summary: 获取会话消息
+      description: 获取指定会话的所有消息历史
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: 会话 ID
+      responses:
+        '200':
+          description: 成功返回消息列表
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ChatMessage'
+        '500':
+          description: 服务器内部错误
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Internal server error
+
+    post:
+      summary: 发送消息
+      description: 向会话发送消息并触发 AI 响应
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: 会话 ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - content
+              properties:
+                content:
+                  type: string
+                  description: 消息内容
+                  example: hello
+      responses:
+        '201':
+          description: 消息发送成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatMessage'
+        '400':
+          description: 请求参数错误
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Content is required
+        '500':
+          description: 服务器内部错误
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Internal server error
+
+  /api/sessions/{sessionId}/abort:
+    post:
+      summary: 停止执行
+      description: 停止当前正在运行的 AI 执行
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: 会话 ID
+      responses:
+        '200':
+          description: 执行已停止
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+        '500':
+          description: 服务器内部错误
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Internal server error
+
+  /api/sessions/{sessionId}/events:
+    get:
+      summary: SSE 事件流
+      description: 订阅会话的实时事件流（Server-Sent Events）
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: 会话 ID
+      responses:
+        '200':
+          description: SSE 事件流
+          content:
+            text/event-stream:
+              schema:
+                type: string
+                example: |
+                  data: {"type":"session_updated","data":{"status":"running"}}
+
+                  data: {"type":"message_delta","data":{"messageId":"msg-123","delta":"Hello"}}
+
+components:
+  schemas:
+    Project:
+      type: object
+      properties:
+        id:
+          type: string
+          description: 项目 ID
+          example: project-1234567890
+        name:
+          type: string
+          description: 项目名称
+          example: My Test Project
+        description:
+          type: string
+          description: 项目描述
+          example: AIPM project
+        workspacePath:
+          type: string
+          description: 本地工作区路径
+          example: /Users/username/AIPM-Workspaces/project-1234567890
+        opencodeProjectId:
+          type: string
+          description: OpenCode 项目 ID
+          example: oc-session-1234567890
+        penpotFileId:
+          type: string
+          description: Penpot 文件 ID
+          example: penpot-file-1234567890
+        createdAt:
+          type: string
+          format: date-time
+          description: 创建时间
+        updatedAt:
+          type: string
+          format: date-time
+          description: 更新时间
+
+    Session:
+      type: object
+      properties:
+        id:
+          type: string
+          description: 会话 ID
+          example: session-1234567890
+        projectId:
+          type: string
+          description: 所属项目 ID
+          example: project-1234567890
+        name:
+          type: string
+          description: 会话名称
+          example: Session 1
+        opencodeSessionId:
+          type: string
+          description: OpenCode 会话 ID
+          example: oc-session-1234567890
+        createdAt:
+          type: string
+          format: date-time
+          description: 创建时间
+        updatedAt:
+          type: string
+          format: date-time
+          description: 更新时间
+
+    ChatMessage:
+      type: object
+      properties:
+        id:
+          type: string
+          description: 消息 ID
+          example: msg-1234567890
+        sessionId:
+          type: string
+          description: 所属会话 ID
+          example: session-1234567890
+        role:
+          type: string
+          enum: [user, assistant]
+          description: 消息角色
+          example: user
+        content:
+          type: string
+          description: 消息内容
+          example: hello
+        timestamp:
+          type: string
+          format: date-time
+          description: 时间戳
+
+    SSEEvent:
+      type: object
+      discriminator:
+        propertyName: type
+      properties:
+        type:
+          type: string
+          enum: [message_delta, tool_call, tool_result, session_updated, error]
+          description: 事件类型
+        data:
+          type: object
+          description: 事件数据

@@ -1,4 +1,4 @@
-import * as db from "../db/index.js";
+import * as db from "../db/index-memory.js";
 import type { Project, Session } from "../types/index.js";
 import { openCodeService } from "./opencode.js";
 import { mkdir } from "fs/promises";
