@@ -35,12 +35,6 @@ export async function sendMessage(
   const session = db.getSessionById(sessionId);
   if (session?.opencodeSessionId) {
     await openCodeService.prompt(session.opencodeSessionId, content);
-    const aiMessage = db.createMessage(
-      sessionId,
-      "assistant",
-      "好的，我正在根据您的需求生成原型设计..."
-    );
-    return aiMessage;
   }
   
   return userMessage;

@@ -75,5 +75,13 @@ export async function getProjectSessions(projectId: string): Promise<Session[]> 
 }
 
 export async function createSession(projectId: string, name?: string): Promise<Session> {
-  return db.createSession(projectId, name || "New Session");
+  const session = db.createSession(projectId, name || "New Session");
+  
+  const project = db.getProjectById(projectId);
+  if (project) {
+    const ocSession = await openCodeService.createSession(project.workspacePath);
+    db.updateSessionOpencodeId(session.id, ocSession.id);
+  }
+  
+  return session;
 }

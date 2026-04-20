@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useParams, useNavigate } from "react-router";
 import {
   Layout,
@@ -9,6 +9,8 @@ import {
   Spin,
   Result,
   Splitter,
+  Button,
+  message,
 } from "antd";
 import {
   ArrowLeftOutlined,
@@ -24,17 +26,10 @@ import {
   Prompts,
 } from "@ant-design/x";
 import logo from "../../imports/logo.png";
-import { api, type Project as ApiProject, type Session, type ChatMessage } from "../api/client";
+import { api, type Project as ApiProject, type Session, type ChatMessage, type SSEEvent } from "../api/client";
 
 const { Header, Content } = Layout;
 const { Title, Text } = Typography;
-
-const AI_RESPONSES = [
-  "好的，我正在根据您的需求生成原型设计...\n\n已更新页面布局，请在右侧预览区查看效果。如需调整，请告诉我具体的修改意见。",
-  "明白您的想法！我为这个区域做了以下优化：\n\n- **视觉层次** — 加强了标题与正文的对比\n- **交互反馈** — 增加了 hover 和 active 状态\n- **间距规范** — 统一了内外边距为 8 的倍数\n\n已更新到预览区，请查看 ✨",
-  "根据您的描述，我建议采用以下方案：\n\n1. 将操作按钮移至右上角，减少视觉干扰\n2. 使用卡片式布局来区分不同内容区块\n3. 添加空状态指导，提升产品完整性\n\n正在生成更新...",
-  "这个需求很好！我参考了 Ant Design 规范做了优化：\n\n- 主色调：#1677ff（蚂蚁蓝）\n- 字号体系：12/14/16/20/28px\n- 圆角：4px（小）/ 6px（中）/ 8px（大）\n\n设计稿已更新，可在右侧查看效果。",
-];
 
 const SUGGESTIONS = [
   "帮我设计一个电商 App 首页，包含 Banner、分类和推荐商品",
@@ -43,19 +38,95 @@ const SUGGESTIONS = [
   "帮我优化当前页面的用户体验和视觉层次",
 ];
 
+interface SessionWithMessages extends Session {
+  messages?: ChatMessage[];
+}
+
 export function AIChat() {
   const { projectId } = useParams();
   const navigate = useNavigate();
   const [project, setProject] = useState<ApiProject | null>(null);
   const [loading, setLoading] = useState(true);
-
-  const [sessions, setSessions] = useState<Session[]>([]);
+  const [sessions, setSessions] = useState<SessionWithMessages[]>([]);
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
   const [inputValue, setInputValue] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
-  const [abortController, setAbortController] = useState<AbortController | null>(null);
+  const [currentAIMessageId, setCurrentAIMessageId] = useState<string | null>(null);
+  const eventSourceRef = useRef<(() => void) | null>(null);
 
   const activeSession = sessions.find((s) => s.id === activeSessionId);
+
+  const subscribeToSSE = useCallback((sessionId: string) => {
+    if (eventSourceRef.current) {
+      eventSourceRef.current();
+    }
+
+    const unsubscribe = api.sessions.subscribeToEvents(sessionId, (event: SSEEvent) => {
+      switch (event.type) {
+        case "message_delta":
+          setCurrentAIMessageId((prevMsgId) => {
+            if (prevMsgId) {
+              setSessions((prevSessions) =>
+                prevSessions.map((s) => {
+                  if (s.id === activeSessionId) {
+                    return {
+                      ...s,
+                      messages: (s.messages || []).map((m) => {
+                        if (m.id === prevMsgId) {
+                          return {
+                            ...m,
+                            content: m.content + (event.data.delta as string || ""),
+                          };
+                        }
+                        return m;
+                      }),
+                    };
+                  }
+                  return s;
+                })
+              );
+            }
+            return prevMsgId;
+          });
+          break;
+
+        case "session_updated":
+          const status = event.data.status as string;
+          setIsGenerating(status === "running");
+          if (status === "idle") {
+            setCurrentAIMessageId(null);
+          }
+          break;
+
+        case "tool_call":
+          message.info(`AI 正在调用工具: ${event.data.toolName}`);
+          break;
+
+        case "tool_result":
+          message.success(`工具 ${event.data.toolName} 执行完成`);
+          break;
+
+        case "error":
+          message.error(`错误: ${event.data.message || "未知错误"}`);
+          break;
+      }
+    });
+
+    eventSourceRef.current = unsubscribe;
+    return unsubscribe;
+  }, [activeSessionId]);
+
+  const loadSessionMessages = useCallback(async (sessionId: string) => {
+    try {
+      const messages = await api.sessions.getMessages(sessionId);
+      setSessions((prev) =>
+        prev.map((s) => (s.id === sessionId ? { ...s, messages } : s))
+      );
+    } catch (error) {
+      console.error("Failed to load messages:", error);
+      message.error("加载消息失败");
+    }
+  }, []);
 
   useEffect(() => {
     async function loadData() {
@@ -67,12 +138,13 @@ export function AIChat() {
           api.projects.getSessions(projectId),
         ]);
         setProject(projectData);
-        setSessions(sessionsData);
+        setSessions(sessionsData.map((s) => ({ ...s, messages: [] })));
         if (sessionsData.length > 0) {
           setActiveSessionId(sessionsData[0].id);
         }
       } catch (error) {
         console.error("Failed to load project:", error);
+        message.error("加载项目失败");
       } finally {
         setLoading(false);
       }
@@ -80,89 +152,74 @@ export function AIChat() {
     loadData();
   }, [projectId]);
 
-  const handleSend = async (value: string) => {
-    if (!value.trim() || isGenerating) return;
+  useEffect(() => {
+    if (activeSessionId) {
+      loadSessionMessages(activeSessionId);
+      subscribeToSSE(activeSessionId);
+    }
 
-    const userMsg: ChatMessage = {
-      id: `msg-${Date.now()}`,
-      role: "user",
-      content: value.trim(),
-      timestamp: new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }),
+    return () => {
+      if (eventSourceRef.current) {
+        eventSourceRef.current();
+        eventSourceRef.current = null;
+      }
     };
+  }, [activeSessionId, loadSessionMessages, subscribeToSSE]);
 
-    setSessions((prev) =>
-      prev.map((s) =>
-        s.id === activeSessionId ? { ...s, messages: [...(s.messages || []), userMsg] } : s
-      )
-    );
+  const handleSend = async (value: string) => {
+    if (!value.trim() || isGenerating || !activeSessionId) return;
 
     setInputValue("");
     setIsGenerating(true);
 
-    const aiResponse = AI_RESPONSES[Math.floor(Math.random() * AI_RESPONSES.length)];
-    const aiMsg: ChatMessage = {
-      id: `msg-${Date.now() + 1}`,
-      role: "assistant",
-      content: "",
-      timestamp: new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }),
-    };
+    try {
+      const userMessage = await api.sessions.sendMessage(activeSessionId, value.trim());
+      const aiMessage: ChatMessage = {
+        id: `msg-ai-${Date.now()}`,
+        sessionId: activeSessionId,
+        role: "assistant",
+        content: "",
+        timestamp: new Date().toISOString(),
+      };
 
-    setSessions((prev) =>
-      prev.map((s) =>
-        s.id === activeSessionId ? { ...s, messages: [...(s.messages || []), aiMsg] } : s
-      )
-    );
-
-    let charIndex = 0;
-    const controller = new AbortController();
-    setAbortController(controller);
-
-    const streamInterval = setInterval(() => {
-      if (controller.signal.aborted) {
-        clearInterval(streamInterval);
-        return;
-      }
-
-      charIndex += Math.floor(Math.random() * 4) + 2;
-      const chunk = aiResponse.slice(0, charIndex);
-
+      setCurrentAIMessageId(aiMessage.id);
       setSessions((prev) =>
         prev.map((s) =>
           s.id === activeSessionId
-            ? {
-                ...s,
-                messages: (s.messages || []).map((m) =>
-                  m.id === aiMsg.id ? { ...m, content: chunk } : m
-                ),
-              }
+            ? { ...s, messages: [...(s.messages || []), userMessage, aiMessage] }
             : s
         )
       );
-
-      if (charIndex >= aiResponse.length) {
-        clearInterval(streamInterval);
-        setIsGenerating(false);
-        setAbortController(null);
-      }
-    }, 30);
-  };
-
-  const handleStop = () => {
-    if (abortController) {
-      abortController.abort();
+    } catch (error) {
+      console.error("Failed to send message:", error);
+      message.error("发送消息失败");
+      setIsGenerating(false);
     }
-    setIsGenerating(false);
   };
 
-  const handleNewSession = () => {
-    const newSession: Session = {
-      id: `session-${Date.now()}`,
-      name: `新会话 ${sessions.length + 1}`,
-      messages: [],
-      createdAt: new Date().toISOString().split("T")[0],
-    };
-    setSessions((prev) => [newSession, ...prev]);
-    setActiveSessionId(newSession.id);
+  const handleStop = async () => {
+    if (!activeSessionId) return;
+    try {
+      await api.sessions.abort(activeSessionId);
+      setIsGenerating(false);
+      setCurrentAIMessageId(null);
+      message.info("已停止生成");
+    } catch (error) {
+      console.error("Failed to abort:", error);
+      message.error("停止失败");
+    }
+  };
+
+  const handleNewSession = async () => {
+    if (!projectId) return;
+    try {
+      const newSession = await api.projects.createSession(projectId);
+      setSessions((prev) => [{ ...newSession, messages: [] }, ...prev]);
+      setActiveSessionId(newSession.id);
+    } catch (error) {
+      console.error("Failed to create session:", error);
+      message.error("创建会话失败");
+    }
   };
 
   const handleSuggestionClick = (text: string) => {
@@ -207,7 +264,7 @@ export function AIChat() {
     key: msg.id,
     role: msg.role,
     content: msg.content,
-    loading: isGenerating && msg.id === messages[messages.length - 1]?.id && msg.role === "assistant",
+    loading: isGenerating && msg.id === currentAIMessageId,
   }));
 
   return (
