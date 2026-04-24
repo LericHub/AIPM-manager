@@ -6,9 +6,15 @@ export interface Project {
   description: string;
   workspacePath: string;
   opencodeProjectId: string;
-  penpotFileId: string;
+  penpotProjectId: string | null;
+  penpotFileId: string | null;
+  penpotTeamId: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface PenpotUrlResponse {
+  url: string | null;
 }
 
 export interface Session {
@@ -30,9 +36,18 @@ export interface ChatMessage {
 
 export type SSEEventType =
   | "message_delta"
+  | "message_completed"
   | "tool_call"
   | "tool_result"
   | "session_updated"
+  | "session_diff"
+  | "reasoning_delta"
+  | "step_start"
+  | "step_finish"
+  | "file_change"
+  | "subtask_start"
+  | "agent_switch"
+  | "context_compaction"
   | "error";
 
 export interface SSEEvent {
@@ -53,7 +68,16 @@ async function fetchAPI<T>(
   });
 
   if (!response.ok) {
-    throw new Error(`API error: ${response.status} ${response.statusText}`);
+    let errorMessage = `API error: ${response.status} ${response.statusText}`;
+    try {
+      const errorBody = await response.json();
+      if (typeof errorBody?.error === "string") {
+        errorMessage = errorBody.error;
+      }
+    } catch {
+      // Ignore JSON parse failures and keep the default message.
+    }
+    throw new Error(errorMessage);
   }
 
   return response.json();
@@ -68,6 +92,10 @@ export const api = {
         method: "POST",
         body: JSON.stringify({ name }),
       }),
+    delete: (projectId: string) =>
+      fetchAPI<{ success: boolean }>(`/projects/${projectId}`, {
+        method: "DELETE",
+      }),
     getSessions: (projectId: string) =>
       fetchAPI<Session[]>(`/projects/${projectId}/sessions`),
     createSession: (projectId: string, name?: string) =>
@@ -75,6 +103,8 @@ export const api = {
         method: "POST",
         body: JSON.stringify({ name }),
       }),
+    getPenpotUrl: (projectId: string) =>
+      fetchAPI<PenpotUrlResponse>(`/projects/${projectId}/penpot-url`),
   },
 
   sessions: {

@@ -11,15 +11,22 @@ import {
   Splitter,
   Button,
   message,
+  Collapse,
+  Tag,
 } from "antd";
 import {
   ArrowLeftOutlined,
-  SparklesOutlined,
+  ThunderboltOutlined,
   UserOutlined,
   PlusOutlined,
+  ExportOutlined,
+  DownOutlined,
+  UpOutlined,
+  ToolOutlined,
+  CheckCircleOutlined,
+  ThunderboltOutlined as SparklesOutlined,
 } from "@ant-design/icons";
 import {
-  Bubble,
   Welcome,
   Sender,
   Think,
@@ -30,6 +37,7 @@ import { api, type Project as ApiProject, type Session, type ChatMessage, type S
 
 const { Header, Content } = Layout;
 const { Title, Text } = Typography;
+const { Panel } = Collapse;
 
 const SUGGESTIONS = [
   "帮我设计一个电商 App 首页，包含 Banner、分类和推荐商品",
@@ -38,8 +46,22 @@ const SUGGESTIONS = [
   "帮我优化当前页面的用户体验和视觉层次",
 ];
 
+interface ToolCallEvent {
+  id: string;
+  toolName: string;
+  status: "calling" | "completed";
+  timestamp: string;
+  result?: string;
+}
+
 interface SessionWithMessages extends Session {
   messages?: ChatMessage[];
+  toolCalls?: ToolCallEvent[];
+}
+
+function mergeMessages(existing: ChatMessage[] = [], incoming: ChatMessage[] = []) {
+  const incomingIds = new Set(incoming.map((message) => message.id));
+  return [...incoming, ...existing.filter((message) => !incomingIds.has(message.id))];
 }
 
 export function AIChat() {
@@ -52,30 +74,39 @@ export function AIChat() {
   const [inputValue, setInputValue] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
   const [currentAIMessageId, setCurrentAIMessageId] = useState<string | null>(null);
+  const [toolCallsCollapsed, setToolCallsCollapsed] = useState(false);
+  const [penpotWorkspaceUrl, setPenpotWorkspaceUrl] = useState<string | null>(null);
   const eventSourceRef = useRef<(() => void) | null>(null);
 
   const activeSession = sessions.find((s) => s.id === activeSessionId);
 
-  const subscribeToSSE = useCallback((sessionId: string) => {
+  const subscribeToSSE = useCallback((targetSessionId: string) => {
+    console.log("[Frontend] Subscribing to SSE for session:", targetSessionId);
+    
     if (eventSourceRef.current) {
       eventSourceRef.current();
     }
 
-    const unsubscribe = api.sessions.subscribeToEvents(sessionId, (event: SSEEvent) => {
+    const unsubscribe = api.sessions.subscribeToEvents(targetSessionId, (event: SSEEvent) => {
+      console.log("[Frontend] Received SSE event:", event);
+      
       switch (event.type) {
         case "message_delta":
           setCurrentAIMessageId((prevMsgId) => {
+            console.log("[Frontend] message_delta, prevMsgId:", prevMsgId);
             if (prevMsgId) {
               setSessions((prevSessions) =>
                 prevSessions.map((s) => {
-                  if (s.id === activeSessionId) {
+                  if (s.id === targetSessionId) {
                     return {
                       ...s,
                       messages: (s.messages || []).map((m) => {
                         if (m.id === prevMsgId) {
+                          const newContent = m.content + (event.data.delta as string || "");
+                          console.log("[Frontend] Updating message content:", newContent);
                           return {
                             ...m,
-                            content: m.content + (event.data.delta as string || ""),
+                            content: newContent,
                           };
                         }
                         return m;
@@ -92,6 +123,7 @@ export function AIChat() {
 
         case "session_updated":
           const status = event.data.status as string;
+          console.log("[Frontend] session_updated:", status);
           setIsGenerating(status === "running");
           if (status === "idle") {
             setCurrentAIMessageId(null);
@@ -99,28 +131,142 @@ export function AIChat() {
           break;
 
         case "tool_call":
-          message.info(`AI 正在调用工具: ${event.data.toolName}`);
+          {
+            const toolCallId = `tool-${Date.now()}`;
+            setSessions((prevSessions) =>
+              prevSessions.map((s) => {
+                if (s.id === targetSessionId) {
+                  return {
+                    ...s,
+                    toolCalls: [
+                      ...(s.toolCalls || []),
+                      {
+                        id: toolCallId,
+                        toolName: event.data.toolName as string,
+                        status: "calling",
+                        timestamp: new Date().toISOString(),
+                      },
+                    ],
+                  };
+                }
+                return s;
+              })
+            );
+          }
           break;
 
         case "tool_result":
-          message.success(`工具 ${event.data.toolName} 执行完成`);
+          setSessions((prevSessions) =>
+            prevSessions.map((s) => {
+              if (s.id === targetSessionId) {
+                return {
+                  ...s,
+                  toolCalls: (s.toolCalls || []).map((tc) => {
+                    if (tc.toolName === event.data.toolName && tc.status === "calling") {
+                      return {
+                        ...tc,
+                        status: "completed",
+                        result: event.data.result as string,
+                      };
+                    }
+                    return tc;
+                  }),
+                };
+              }
+              return s;
+            })
+          );
           break;
 
         case "error":
           message.error(`错误: ${event.data.message || "未知错误"}`);
+          break;
+
+        case "message_completed":
+          {
+            const completedMessage = event.data.message as any;
+            if (completedMessage?.id) {
+              setSessions((prevSessions) =>
+                prevSessions.map((s) => {
+                  if (s.id === targetSessionId) {
+                    return {
+                      ...s,
+                      messages: (s.messages || []).map((m) =>
+                        m.id === completedMessage.id
+                          ? { ...m, content: completedMessage.content || m.content }
+                          : m
+                      ),
+                    };
+                  }
+                  return s;
+                })
+              );
+            }
+          }
+          break;
+
+        case "reasoning_delta":
+          {
+            // Reasoning can be displayed in a collapsible panel or ignored initially
+            console.log("[Frontend] Reasoning:", event.data.text);
+          }
+          break;
+
+        case "step_start":
+          {
+            console.log("[Frontend] Step started:", event.data.snapshot);
+          }
+          break;
+
+        case "step_finish":
+          {
+            console.log("[Frontend] Step finished:", event.data.reason, event.data.cost, event.data.tokens);
+          }
+          break;
+
+        case "file_change":
+          {
+            console.log("[Frontend] File changed:", event.data.filename, event.data.mime);
+          }
+          break;
+
+        case "subtask_start":
+          {
+            message.info(`子任务: ${event.data.prompt}`);
+          }
+          break;
+
+        case "agent_switch":
+          {
+            message.info(`切换 Agent: ${event.data.name}`);
+          }
+          break;
+
+        case "context_compaction":
+          {
+            message.warning("上下文已压缩，继续对话可能影响质量");
+          }
+          break;
+
+        case "session_diff":
+          {
+            console.log("[Frontend] Session diff:", event.data.diff);
+          }
           break;
       }
     });
 
     eventSourceRef.current = unsubscribe;
     return unsubscribe;
-  }, [activeSessionId]);
+  }, []);
 
   const loadSessionMessages = useCallback(async (sessionId: string) => {
     try {
       const messages = await api.sessions.getMessages(sessionId);
       setSessions((prev) =>
-        prev.map((s) => (s.id === sessionId ? { ...s, messages } : s))
+        prev.map((s) =>
+          s.id === sessionId ? { ...s, messages: mergeMessages(s.messages, messages) } : s
+        )
       );
     } catch (error) {
       console.error("Failed to load messages:", error);
@@ -137,7 +283,17 @@ export function AIChat() {
           api.projects.get(projectId),
           api.projects.getSessions(projectId),
         ]);
+
+        let penpotUrl: string | null = null;
+        try {
+          const penpotUrlData = await api.projects.getPenpotUrl(projectId);
+          penpotUrl = penpotUrlData.url;
+        } catch (error) {
+          console.warn("Failed to load Penpot URL, falling back to empty preview", error);
+        }
+
         setProject(projectData);
+        setPenpotWorkspaceUrl(penpotUrl);
         setSessions(sessionsData.map((s) => ({ ...s, messages: [] })));
         if (sessionsData.length > 0) {
           setActiveSessionId(sessionsData[0].id);
@@ -169,24 +325,54 @@ export function AIChat() {
   const handleSend = async (value: string) => {
     if (!value.trim() || isGenerating || !activeSessionId) return;
 
+    const content = value.trim();
+    const optimisticUserMessageId = `msg-user-${Date.now()}`;
+    const optimisticAIMessageId = `msg-ai-${Date.now()}`;
+    const optimisticTimestamp = new Date().toISOString();
+
     setInputValue("");
     setIsGenerating(true);
+    setCurrentAIMessageId(optimisticAIMessageId);
+
+    setSessions((prev) =>
+      prev.map((s) =>
+        s.id === activeSessionId
+          ? {
+              ...s,
+              messages: [
+                ...(s.messages || []),
+                {
+                  id: optimisticUserMessageId,
+                  sessionId: activeSessionId,
+                  role: "user",
+                  content,
+                  timestamp: optimisticTimestamp,
+                },
+                {
+                  id: optimisticAIMessageId,
+                  sessionId: activeSessionId,
+                  role: "assistant",
+                  content: "",
+                  timestamp: optimisticTimestamp,
+                },
+              ],
+              toolCalls: [],
+            }
+          : s
+      )
+    );
 
     try {
-      const userMessage = await api.sessions.sendMessage(activeSessionId, value.trim());
-      const aiMessage: ChatMessage = {
-        id: `msg-ai-${Date.now()}`,
-        sessionId: activeSessionId,
-        role: "assistant",
-        content: "",
-        timestamp: new Date().toISOString(),
-      };
-
-      setCurrentAIMessageId(aiMessage.id);
+      const userMessage = await api.sessions.sendMessage(activeSessionId, content);
       setSessions((prev) =>
         prev.map((s) =>
           s.id === activeSessionId
-            ? { ...s, messages: [...(s.messages || []), userMessage, aiMessage] }
+            ? {
+                ...s,
+                messages: (s.messages || []).map((message) =>
+                  message.id === optimisticUserMessageId ? userMessage : message
+                ),
+              }
             : s
         )
       );
@@ -194,6 +380,20 @@ export function AIChat() {
       console.error("Failed to send message:", error);
       message.error("发送消息失败");
       setIsGenerating(false);
+      setCurrentAIMessageId(null);
+      setSessions((prev) =>
+        prev.map((s) =>
+          s.id === activeSessionId
+            ? {
+                ...s,
+                messages: (s.messages || []).filter(
+                  (messageItem) =>
+                    messageItem.id !== optimisticUserMessageId && messageItem.id !== optimisticAIMessageId
+                ),
+              }
+            : s
+        )
+      );
     }
   };
 
@@ -235,7 +435,7 @@ export function AIChat() {
         justifyContent: "center",
         background: "#F3F3F3",
       }}>
-        <Spin size="large" tip="加载中..." />
+        <Spin size="large" description="加载中..." />
       </div>
     );
   }
@@ -260,12 +460,13 @@ export function AIChat() {
   const messages = activeSession?.messages || [];
   const hasMessages = messages.length > 0;
 
-  const bubbleItems = messages.map((msg) => ({
-    key: msg.id,
-    role: msg.role,
-    content: msg.content,
-    loading: isGenerating && msg.id === currentAIMessageId,
-  }));
+  const handleOpenPenpot = () => {
+    if (!penpotWorkspaceUrl) {
+      return;
+    }
+
+    window.open(penpotWorkspaceUrl, "_blank", "noopener,noreferrer");
+  };
 
   return (
     <Layout style={{ height: "100vh", background: "#F3F3F3" }}>
@@ -304,6 +505,14 @@ export function AIChat() {
         />
 
         <div style={{ flex: 1 }} />
+
+        <Button
+          icon={<ExportOutlined />}
+          onClick={handleOpenPenpot}
+          disabled={!penpotWorkspaceUrl}
+        >
+          Open in Penpot
+        </Button>
 
         <Avatar
           style={{
@@ -356,7 +565,7 @@ export function AIChat() {
                     }}
                   >
                     <Space>
-                      <SparklesOutlined />
+                      <ThunderboltOutlined />
                       <span style={{ flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                         {session.name}
                       </span>
@@ -380,11 +589,120 @@ export function AIChat() {
                   style={{ paddingTop: "24px" }}
                 />
               ) : (
-                <Bubble.List
-                  items={bubbleItems}
-                  variant="filled"
-                  style={{ gap: "16px" }}
-                />
+                <>
+                  <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+                    {messages.map((msg) => {
+                      const isAssistant = msg.role === "assistant";
+                      const isStreaming = isGenerating && msg.id === currentAIMessageId;
+
+                      return (
+                        <div
+                          key={msg.id}
+                          style={{
+                            display: "flex",
+                            justifyContent: isAssistant ? "flex-start" : "flex-end",
+                          }}
+                        >
+                          <div
+                            style={{
+                              maxWidth: "82%",
+                              display: "flex",
+                              flexDirection: isAssistant ? "row" : "row-reverse",
+                              alignItems: "flex-start",
+                              gap: "10px",
+                            }}
+                          >
+                            <Avatar
+                              size={32}
+                              icon={isAssistant ? <SparklesOutlined /> : <UserOutlined />}
+                              style={{
+                                flexShrink: 0,
+                                background: isAssistant
+                                  ? "linear-gradient(135deg, #1677ff, #00A3FF)"
+                                  : "#E8E8E8",
+                                color: isAssistant ? "#fff" : "#444",
+                              }}
+                            />
+                            <div
+                              style={{
+                                background: isAssistant ? "#fff" : "#1677ff",
+                                color: isAssistant ? "#1f1f1f" : "#fff",
+                                border: isAssistant ? "1px solid #E7E7E7" : "none",
+                                borderRadius: 16,
+                                padding: "10px 14px",
+                                boxShadow: isAssistant ? "0 4px 16px rgba(0,0,0,0.06)" : "none",
+                                whiteSpace: "pre-wrap",
+                                wordBreak: "break-word",
+                                lineHeight: 1.6,
+                                minWidth: isStreaming ? 80 : undefined,
+                              }}
+                            >
+                              <div
+                                style={{
+                                  fontSize: 12,
+                                  fontWeight: 600,
+                                  marginBottom: 4,
+                                  color: isAssistant ? "#1677ff" : "rgba(255,255,255,0.85)",
+                                }}
+                              >
+                                {isAssistant ? "Agent" : "You"}
+                              </div>
+                              <div>
+                                {msg.content || (isStreaming ? "正在生成..." : "")}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  
+                  {activeSession?.toolCalls && activeSession.toolCalls.length > 0 && (
+                    <div style={{ marginTop: "16px" }}>
+                      <Button
+                        type="text"
+                        size="small"
+                        icon={toolCallsCollapsed ? <DownOutlined /> : <UpOutlined />}
+                        onClick={() => setToolCallsCollapsed(!toolCallsCollapsed)}
+                        style={{ marginBottom: "8px" }}
+                      >
+                        {toolCallsCollapsed ? "展开" : "收起"} 工具调用 ({activeSession.toolCalls.length})
+                      </Button>
+                      
+                      {!toolCallsCollapsed && (
+                        <Collapse
+                          defaultActiveKey={activeSession.toolCalls.map((tc) => tc.id)}
+                          ghost
+                        >
+                          {activeSession.toolCalls.map((toolCall) => (
+                            <Panel
+                              key={toolCall.id}
+                              header={
+                                <Space>
+                                  {toolCall.status === "calling" ? (
+                                    <ToolOutlined spin style={{ color: "#1677ff" }} />
+                                  ) : (
+                                    <CheckCircleOutlined style={{ color: "#52c41a" }} />
+                                  )}
+                                  <Text strong>{toolCall.toolName}</Text>
+                                  <Tag color={toolCall.status === "calling" ? "blue" : "green"}>
+                                    {toolCall.status === "calling" ? "执行中" : "已完成"}
+                                  </Tag>
+                                </Space>
+                              }
+                            >
+                              {toolCall.result && (
+                                <Text type="secondary" style={{ fontSize: "13px" }}>
+                                  {toolCall.result}
+                                </Text>
+                              )}
+                            </Panel>
+                          ))}
+                        </Collapse>
+                      )}
+                    </div>
+                  )}
+                </>
               )}
             </div>
 
@@ -426,7 +744,12 @@ export function AIChat() {
               padding: "0 16px",
               flexShrink: 0,
             }}>
-              <Text strong>预览区</Text>
+              <Space direction="vertical" size={0}>
+                <Text strong>Penpot 预览区</Text>
+                <Text type="secondary" style={{ fontSize: 12 }}>
+                  {project.name}
+                </Text>
+              </Space>
             </div>
 
             <div style={{
@@ -446,17 +769,36 @@ export function AIChat() {
                 background: "#fff",
                 border: "1px solid #E7E7E7",
               }}>
-                <iframe
-                  src="https://petpon.io"
-                  style={{
-                    width: "100%",
-                    height: "100%",
-                    border: "none",
-                    display: "block",
-                  }}
-                  title="Petpon 原型预览"
-                  sandbox="allow-same-origin allow-scripts allow-popups allow-forms"
-                />
+                {penpotWorkspaceUrl ? (
+                  <iframe
+                    src={penpotWorkspaceUrl}
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      border: "none",
+                      display: "block",
+                    }}
+                    title={`${project.name} Penpot 原型预览`}
+                    sandbox="allow-same-origin allow-scripts allow-popups allow-forms allow-popups-to-escape-sandbox allow-downloads"
+                  />
+                ) : (
+                  <div
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      padding: 24,
+                    }}
+                  >
+                    <Result
+                      status="info"
+                      title="暂无关联的设计文件"
+                      subTitle="项目绑定 Penpot 文件后，会在这里显示可交互的设计预览。"
+                    />
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -464,7 +806,13 @@ export function AIChat() {
       </Splitter>
 
       {!hasMessages && (
-        <div style={{ position: "absolute", bottom: "100px", left: "20px", right: "420px" }}>
+        <div style={{ 
+          position: "absolute", 
+          bottom: "100px", 
+          left: "20px", 
+          right: "420px",
+          zIndex: 50
+        }}>
           <Prompts
             items={SUGGESTIONS.map((text) => ({ text }))}
             onItemClick={({ text }) => handleSuggestionClick(text)}

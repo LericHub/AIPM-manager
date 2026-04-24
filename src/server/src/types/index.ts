@@ -4,7 +4,9 @@ export interface Project {
   description: string;
   workspacePath: string;
   opencodeProjectId: string;
-  penpotFileId: string;
+  penpotProjectId: string | null;
+  penpotFileId: string | null;
+  penpotTeamId: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -14,6 +16,8 @@ export interface Session {
   projectId: string;
   name: string;
   opencodeSessionId?: string;
+  providerId: string | null;
+  modelId: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -28,9 +32,18 @@ export interface ChatMessage {
 
 export type SSEEventType =
   | "message_delta"
+  | "message_completed"
   | "tool_call"
   | "tool_result"
   | "session_updated"
+  | "session_diff"
+  | "reasoning_delta"
+  | "step_start"
+  | "step_finish"
+  | "file_change"
+  | "subtask_start"
+  | "agent_switch"
+  | "context_compaction"
   | "error";
 
 export interface SSEEvent {
