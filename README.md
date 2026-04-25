@@ -251,35 +251,59 @@ type SSEEventType =
 
 ---
 
+## 环境要求
+
+- **Node.js**: v20.14.0 (LTS)
+- **包管理器**: npm
+
+建议使用 [nvm](https://github.com/nvm-sh/nvm) 来管理 Node.js 版本：
+```bash
+# 安装 nvm（如未安装）
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.0/install.sh | bash
+
+# 安装并使用项目指定的 Node.js 版本
+nvm install
+nvm use
+```
+
+---
+
 ## 快速开始
 
 ### 安装依赖
 
 ```bash
+# 根目录安装前端依赖
 npm install
-```
 
-### 启动后端
-
-```bash
+# 后端目录安装后端依赖
 cd src/server
 npm install
+cd ..
+```
+
+### 启动服务
+
+需要两个终端窗口分别启动前后端：
+
+**终端 1 - 启动后端：**
+```bash
+cd src/server
 npm run dev
 ```
 
-这将自动启动两个服务：
-- OpenCode server: `http://localhost:4096`
-- BFF 后端: `http://localhost:3001`
+后端将在 `http://localhost:3001` 启动
 
-**注意**：确保已全局安装 `opencode` 命令。
-
-### 启动前端
-
+**终端 2 - 启动前端：**
 ```bash
 npm run dev
 ```
 
 前端将在 `http://localhost:5173` 启动
+
+### 访问应用
+
+在浏览器中打开: http://localhost:5173
 
 ---
 

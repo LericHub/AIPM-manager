@@ -1,0 +1,3 @@
+schema: opencode/change/v1
+name: fix-sdk-event-subscription
+status: proposed

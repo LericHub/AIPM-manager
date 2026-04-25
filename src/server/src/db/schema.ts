@@ -5,7 +5,9 @@ CREATE TABLE IF NOT EXISTS projects (
   description TEXT,
   workspace_path TEXT NOT NULL,
   opencode_project_id TEXT,
+  penpot_project_id TEXT,
   penpot_file_id TEXT,
+  penpot_team_id TEXT,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
@@ -15,6 +17,8 @@ CREATE TABLE IF NOT EXISTS sessions (
   project_id TEXT NOT NULL,
   name TEXT NOT NULL,
   opencode_session_id TEXT,
+  provider_id TEXT,
+  model_id TEXT,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE

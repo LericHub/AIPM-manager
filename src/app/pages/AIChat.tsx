@@ -16,9 +16,7 @@ import {
 } from "antd";
 import {
   ArrowLeftOutlined,
-  ThunderboltOutlined,
   UserOutlined,
-  PlusOutlined,
   ExportOutlined,
   DownOutlined,
   UpOutlined,
@@ -64,6 +62,17 @@ function mergeMessages(existing: ChatMessage[] = [], incoming: ChatMessage[] = [
   return [...incoming, ...existing.filter((message) => !incomingIds.has(message.id))];
 }
 
+function sortSessionsByRecency(sessionList: Session[]) {
+  return [...sessionList].sort((left, right) => {
+    const updatedDiff = new Date(right.updatedAt).getTime() - new Date(left.updatedAt).getTime();
+    if (updatedDiff !== 0) {
+      return updatedDiff;
+    }
+
+    return new Date(right.createdAt).getTime() - new Date(left.createdAt).getTime();
+  });
+}
+
 export function AIChat() {
   const { projectId } = useParams();
   const navigate = useNavigate();
@@ -73,6 +82,7 @@ export function AIChat() {
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
   const [inputValue, setInputValue] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isCompacting, setIsCompacting] = useState(false);
   const [currentAIMessageId, setCurrentAIMessageId] = useState<string | null>(null);
   const [toolCallsCollapsed, setToolCallsCollapsed] = useState(false);
   const [penpotWorkspaceUrl, setPenpotWorkspaceUrl] = useState<string | null>(null);
@@ -294,9 +304,23 @@ export function AIChat() {
 
         setProject(projectData);
         setPenpotWorkspaceUrl(penpotUrl);
-        setSessions(sessionsData.map((s) => ({ ...s, messages: [] })));
-        if (sessionsData.length > 0) {
-          setActiveSessionId(sessionsData[0].id);
+
+        const sortedSessions = sortSessionsByRecency(sessionsData);
+        const activeSession = sortedSessions[0] ?? await api.projects.createSession(projectId);
+        const nextSessions = sortedSessions.length > 0 ? sortedSessions : [activeSession];
+
+        // 先设置 sessions，不重置 messages
+        setSessions(nextSessions.map((session) => ({ ...session, messages: [] })));
+        setActiveSessionId(activeSession.id);
+        
+        // 加载活跃会话的历史消息
+        if (activeSession.id) {
+          const messages = await api.sessions.getMessages(activeSession.id);
+          setSessions((prev) =>
+            prev.map((s) =>
+              s.id === activeSession.id ? { ...s, messages: mergeMessages(s.messages, messages) } : s
+            )
+          );
         }
       } catch (error) {
         console.error("Failed to load project:", error);
@@ -410,15 +434,20 @@ export function AIChat() {
     }
   };
 
-  const handleNewSession = async () => {
-    if (!projectId) return;
+  const handleCompose = async () => {
+    if (!activeSessionId || isCompacting || isGenerating) {
+      return;
+    }
+
     try {
-      const newSession = await api.projects.createSession(projectId);
-      setSessions((prev) => [{ ...newSession, messages: [] }, ...prev]);
-      setActiveSessionId(newSession.id);
+      setIsCompacting(true);
+      await api.sessions.compose(activeSessionId);
+      message.success("上下文已压缩");
     } catch (error) {
-      console.error("Failed to create session:", error);
-      message.error("创建会话失败");
+      console.error("Failed to compact session:", error);
+      message.error("压缩失败，请重试");
+    } finally {
+      setIsCompacting(false);
     }
   };
 
@@ -523,7 +552,7 @@ export function AIChat() {
       </Header>
 
       <Splitter style={{ height: "calc(100vh - 52px)" }}>
-        <Splitter.Panel defaultSize={380} min={280} max={500}>
+        <Splitter.Panel defaultSize="45%" min="35%">
           <div style={{
             height: "100%",
             background: "#fff",
@@ -532,54 +561,6 @@ export function AIChat() {
             flexDirection: "column",
             overflow: "hidden",
           }}>
-            <div style={{
-              padding: "12px 14px",
-              borderBottom: "1px solid #F0F0F0",
-              background: "#FAFAFA",
-            }}>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "8px" }}>
-                <Text strong style={{ fontSize: "11px", letterSpacing: "0.5px", textTransform: "uppercase", color: "#888" }}>
-                  当前会话
-                </Text>
-                <Button
-                  type="primary"
-                  ghost
-                  size="small"
-                  icon={<PlusOutlined />}
-                  onClick={handleNewSession}
-                >
-                  新建会话
-                </Button>
-              </div>
-
-              <Space direction="vertical" style={{ width: "100%" }}>
-                {sessions.map((session) => (
-                  <Button
-                    key={session.id}
-                    type={session.id === activeSessionId ? "primary" : "text"}
-                    block
-                    onClick={() => setActiveSessionId(session.id)}
-                    style={{
-                      justifyContent: "flex-start",
-                      textAlign: "left",
-                    }}
-                  >
-                    <Space>
-                      <ThunderboltOutlined />
-                      <span style={{ flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                        {session.name}
-                      </span>
-                      {session.messages?.length > 0 && (
-                        <Text type="secondary" style={{ fontSize: "10px" }}>
-                          {session.messages.length}
-                        </Text>
-                      )}
-                    </Space>
-                  </Button>
-                ))}
-              </Space>
-            </div>
-
             <div style={{ flex: 1, overflowY: "auto", padding: "16px 14px" }}>
               {!hasMessages ? (
                 <Welcome
@@ -706,17 +687,16 @@ export function AIChat() {
               )}
             </div>
 
-            {hasMessages && isGenerating && (
-              <div style={{ padding: "12px 14px", borderTop: "1px solid #F0F0F0" }}>
-                <Think loading={isGenerating} onCancel={handleStop} />
-              </div>
-            )}
-
             <div style={{
               padding: "12px 14px",
               borderTop: "1px solid #F0F0F0",
               background: "#fff",
             }}>
+              <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 12 }}>
+                <Button onClick={handleCompose} loading={isCompacting} disabled={!activeSessionId || isGenerating}>
+                  压缩上下文
+                </Button>
+              </div>
               <Sender
                 value={inputValue}
                 onChange={setInputValue}

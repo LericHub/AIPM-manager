@@ -1,7 +1,26 @@
 import { createOpencodeClient } from "@opencode-ai/sdk/v2";
-import type { SSEEvent } from "../types/index.js";
+import type { ChatMessage, SSEEvent } from "../types/index.js";
 import { logger } from "../logger/index.js";
 import * as db from "../db/index.js";
+
+interface SdkMessageInfo {
+  id?: string;
+  role?: string;
+  sessionID?: string;
+  time?: {
+    created?: number;
+  };
+}
+
+interface SdkTextPart {
+  type?: string;
+  text?: string;
+}
+
+interface SdkSessionMessage {
+  info?: SdkMessageInfo;
+  parts?: SdkTextPart[];
+}
 
 class OpenCodeService {
   private clients: Map<string, ReturnType<typeof createOpencodeClient>> = new Map();
@@ -105,6 +124,45 @@ class OpenCodeService {
     
     logger.info("Session created", { sessionId });
     return { id: sessionId };
+  }
+
+  async composeSession(ocSessionId: string) {
+    const session = db.getSessionByOpencodeId(ocSessionId);
+    if (!session) {
+      throw new Error(`Session not found for ocSessionId: ${ocSessionId}`);
+    }
+
+    const project = db.getProjectById(session.projectId);
+    if (!project) {
+      throw new Error(`Project not found: ${session.projectId}`);
+    }
+
+    const client = this.getClient(project.workspacePath);
+    await client.session.summarize({
+      sessionID: ocSessionId,
+      ...(session.providerId ? { providerID: session.providerId } : {}),
+      ...(session.modelId ? { modelID: session.modelId } : {}),
+    });
+
+    return { success: true };
+  }
+
+  async getSessionMessages(ocSessionId: string): Promise<ChatMessage[]> {
+    const session = db.getSessionByOpencodeId(ocSessionId);
+    if (!session) {
+      throw new Error(`Session not found for ocSessionId: ${ocSessionId}`);
+    }
+
+    const project = db.getProjectById(session.projectId);
+    if (!project) {
+      throw new Error(`Project not found: ${session.projectId}`);
+    }
+
+    const client = this.getClient(project.workspacePath);
+    const response = await client.session.messages({ sessionID: ocSessionId });
+    const sdkMessages = (((response as any)?.data ?? []) as SdkSessionMessage[]);
+
+    return this.mapSdkMessagesToChatMessages(session.id, sdkMessages);
   }
 
   async prompt(ocSessionId: string, message: string) {
@@ -266,6 +324,43 @@ class OpenCodeService {
         this.abortControllers.delete(ocSessionId);
       }
     };
+  }
+
+  private mapSdkMessagesToChatMessages(
+    sessionId: string,
+    sdkMessages: SdkSessionMessage[],
+  ): ChatMessage[] {
+    return sdkMessages
+      .map((message) => {
+        const info = message.info;
+        const role = info?.role;
+
+        if (!info?.id || (role !== "user" && role !== "assistant")) {
+          return null;
+        }
+
+        return {
+          id: info.id,
+          sessionId,
+          role,
+          content: this.extractTextContent(message.parts),
+          timestamp: info.time?.created
+            ? new Date(info.time.created).toISOString()
+            : new Date(0).toISOString(),
+        } satisfies ChatMessage;
+      })
+      .filter((message): message is ChatMessage => message !== null)
+      .sort(
+        (left, right) =>
+          new Date(left.timestamp).getTime() - new Date(right.timestamp).getTime(),
+      );
+  }
+
+  private extractTextContent(parts: SdkTextPart[] = []): string {
+    return parts
+      .filter((part) => part.type === "text" && typeof part.text === "string")
+      .map((part) => part.text)
+      .join("");
   }
 
   private translateAndEmitEvent(ocSessionId: string, sdkEvent: any) {

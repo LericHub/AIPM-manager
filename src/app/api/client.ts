@@ -111,6 +111,10 @@ export const api = {
     get: (sessionId: string) => fetchAPI<Session>(`/sessions/${sessionId}`),
     getMessages: (sessionId: string) =>
       fetchAPI<ChatMessage[]>(`/sessions/${sessionId}/messages`),
+    compose: (sessionId: string) =>
+      fetchAPI<{ success: boolean }>(`/sessions/${sessionId}/compose`, {
+        method: "POST",
+      }),
     sendMessage: (sessionId: string, content: string) =>
       fetchAPI<ChatMessage>(`/sessions/${sessionId}/messages`, {
         method: "POST",

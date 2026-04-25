@@ -1,9 +1,11 @@
-import * as db from "../db/index-memory.js";
+import * as db from "../db/index.js";
 import type { Project, Session } from "../types/index.js";
 import { openCodeService } from "./opencode.js";
 import { mkdir } from "fs/promises";
 import { join } from "path";
 import { homedir } from "os";
+import { logger } from "../logger/index.js";
+import { penpotService } from "./penpot.js";
 
 const WORKSPACE_ROOT = join(homedir(), "AIPM-Workspaces");
 
@@ -14,7 +16,7 @@ async function retry<T>(fn: () => Promise<T>, maxRetries = 3): Promise<T> {
       return await fn();
     } catch (error) {
       lastError = error as Error;
-      console.warn(`Attempt ${i + 1} failed, retrying...`);
+      logger.warn(`Attempt ${i + 1} failed, retrying...`, { error });
     }
   }
   throw lastError;
@@ -34,32 +36,51 @@ async function initializeOpenCodeProject(workspacePath: string): Promise<{ proje
   };
 }
 
-async function createPenpotFile(): Promise<string> {
-  return `penpot-file-${Date.now()}`;
-}
-
 export async function createProject(name: string): Promise<Project> {
   const projectId = `project-${Date.now()}`;
+  let penpotProjectId: string | null = null;
 
-  const workspacePath = await retry(() => createWorkspaceDirectory(projectId));
+  try {
+    const workspacePath = await retry(() => createWorkspaceDirectory(projectId));
+    const openCodeResult = await retry(() => initializeOpenCodeProject(workspacePath));
 
-  const [openCodeResult, penpotFileId] = await Promise.all([
-    retry(() => initializeOpenCodeProject(workspacePath)),
-    retry(() => createPenpotFile()),
-  ]);
+    penpotProjectId = await penpotService.createProject(name);
+    const penpotFileId = await penpotService.createFile(penpotProjectId, name);
+    const penpotTeamId = penpotService.getTeamId();
 
-  const project = db.createProject(
-    projectId,
-    name,
-    openCodeResult.description,
-    workspacePath,
-    openCodeResult.projectId,
-    penpotFileId
-  );
+    const project = db.createProject(
+      projectId,
+      name,
+      openCodeResult.description,
+      workspacePath,
+      openCodeResult.projectId,
+      penpotProjectId,
+      penpotFileId,
+      penpotTeamId
+    );
 
-  await createSession(projectId, "Session 1");
+    await createSession(projectId, "Session 1");
 
-  return project;
+    return project;
+  } catch (error) {
+    if (penpotProjectId) {
+      try {
+        await penpotService.deleteProject(penpotProjectId);
+      } catch (rollbackError) {
+        logger.error("Failed to rollback Penpot project after create failure", {
+          rollbackError,
+          penpotProjectId,
+          projectId,
+        });
+      }
+    }
+
+    if (db.getProjectById(projectId)) {
+      db.deleteProject(projectId);
+    }
+
+    throw error;
+  }
 }
 
 export async function getAllProjects(): Promise<Project[]> {
@@ -68,6 +89,20 @@ export async function getAllProjects(): Promise<Project[]> {
 
 export async function getProject(projectId: string): Promise<Project | undefined> {
   return db.getProjectById(projectId);
+}
+
+export async function getPenpotWorkspaceUrl(projectId: string): Promise<string | null> {
+  const project = db.getProjectById(projectId);
+  if (!project?.penpotFileId) {
+    return null;
+  }
+
+  if (!penpotService.isConfigured()) {
+    logger.warn("Penpot URL requested but Penpot is not configured", { projectId });
+    return null;
+  }
+
+  return penpotService.getWorkspaceUrl(project.penpotFileId);
 }
 
 export async function getProjectSessions(projectId: string): Promise<Session[]> {
@@ -84,4 +119,25 @@ export async function createSession(projectId: string, name?: string): Promise<S
   }
   
   return session;
+}
+
+export async function deleteProject(projectId: string): Promise<boolean> {
+  const project = db.getProjectById(projectId);
+  if (!project) {
+    return false;
+  }
+
+  if (project.penpotProjectId) {
+    try {
+      await penpotService.deleteProject(project.penpotProjectId);
+    } catch (error) {
+      logger.error("Failed to delete Penpot project during project removal", {
+        error,
+        projectId,
+        penpotProjectId: project.penpotProjectId,
+      });
+    }
+  }
+
+  return db.deleteProject(projectId);
 }

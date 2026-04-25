@@ -20,6 +20,7 @@ import {
   Avatar,
   Spin,
   Result,
+  message,
 } from "antd";
 import logo from "../../imports/logo.png";
 import { api, type Project as ApiProject } from "../api/client";
@@ -121,6 +122,7 @@ export function ProjectList() {
       navigate(`/project/${newProject.id}`);
     } catch (err) {
       console.error("创建失败", err);
+      message.error(`创建项目失败: ${err instanceof Error ? err.message : "未知错误"}`);
     } finally {
       setCreating(false);
     }
@@ -135,7 +137,7 @@ export function ProjectList() {
         justifyContent: "center", 
         background: "#F3F3F3" 
       }}>
-        <Spin size="large" tip="加载中..." />
+        <Spin size="large" description="加载中..." />
       </div>
     );
   }
@@ -192,7 +194,7 @@ export function ProjectList() {
         </Space>
       </Header>
 
-      <Content style={{ maxWidth: "1200px", margin: "0 auto", padding: "32px 24px" }}>
+      <Content style={{ width: "100%", padding: "32px 24px" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "24px" }}>
           <div>
             <Title level={3} style={{ margin: 0 }}>我的项目</Title>
@@ -211,7 +213,7 @@ export function ProjectList() {
         </div>
 
         <Card style={{ marginBottom: "20px" }}>
-          <Space.Compact style={{ width: "100%" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
             <Input
               placeholder="搜索项目名称..."
               prefix={<SearchOutlined />}
@@ -223,7 +225,7 @@ export function ProjectList() {
             <Button onClick={() => setSortOpen(!sortOpen)}>
               最近编辑 <DownOutlined />
             </Button>
-          </Space.Compact>
+          </div>
         </Card>
 
         <List
@@ -343,22 +345,22 @@ function ProjectCard({
           )}
         </div>
       }
-      actions={[
-        <Space key="meta" style={{ width: "100%", justifyContent: "space-between" }}>
-          <Space>
-            <ClockCircleOutlined style={{ color: "#888" }} />
-            <Text type="secondary" style={{ fontSize: "12px" }}>
-              {formatDate(project.updatedAt)}
-            </Text>
-          </Space>
-          <Space>
-            <UserOutlined style={{ color: "#888" }} />
-            <Text type="secondary" style={{ fontSize: "12px" }}>
-              {project.owner}
-            </Text>
-          </Space>
-        </Space>,
-      ]}
+        actions={[
+          <Space key="meta" style={{ width: "100%", justifyContent: "space-between", padding: "0 16px" }}>
+            <Space>
+              <ClockCircleOutlined style={{ color: "#888" }} />
+              <Text type="secondary" style={{ fontSize: "12px" }}>
+                {formatDate(project.updatedAt)}
+              </Text>
+            </Space>
+            <Space>
+              <UserOutlined style={{ color: "#888" }} />
+              <Text type="secondary" style={{ fontSize: "12px" }}>
+                {project.owner}
+              </Text>
+            </Space>
+          </Space>,
+        ]}
     >
       <Card.Meta
         title={project.name}

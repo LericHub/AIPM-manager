@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { ConfigProvider } from 'antd'
 import { XProvider } from '@ant-design/x'
 import App from './app/App'
+import 'antd/dist/reset.css'
 import './styles/index.css'
 
 const container = document.getElementById('root')

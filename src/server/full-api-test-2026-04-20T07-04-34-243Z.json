@@ -1,0 +1,310 @@
+[
+  {
+    "timestamp": "2026-04-20T07:04:34.260Z",
+    "testName": "Health Check",
+    "endpoint": "/health",
+    "method": "GET",
+    "request": null,
+    "response": {
+      "status": "ok",
+      "timestamp": "2026-04-20T07:04:34.258Z"
+    },
+    "statusCode": 200,
+    "success": true,
+    "duration": 16
+  },
+  {
+    "timestamp": "2026-04-20T07:04:34.263Z",
+    "testName": "Get All Projects",
+    "endpoint": "/api/projects",
+    "method": "GET",
+    "request": null,
+    "response": [
+      {
+        "id": "project-1",
+        "name": "电商 App 原型",
+        "description": "一个电商应用的原型设计项目",
+        "workspacePath": "/Users/bytealiez/Documents/Code/AIPM-manager",
+        "opencodeProjectId": "oc-project-123",
+        "penpotFileId": "penpot-file-123",
+        "createdAt": "2026-04-20T05:08:40.309Z",
+        "updatedAt": "2026-04-20T05:08:40.309Z"
+      }
+    ],
+    "statusCode": 200,
+    "success": true,
+    "duration": 2
+  },
+  {
+    "timestamp": "2026-04-20T07:04:34.264Z",
+    "testName": "Get Project by ID",
+    "endpoint": "/api/projects/project-1",
+    "method": "GET",
+    "request": null,
+    "response": {
+      "id": "project-1",
+      "name": "电商 App 原型",
+      "description": "一个电商应用的原型设计项目",
+      "workspacePath": "/Users/bytealiez/Documents/Code/AIPM-manager",
+      "opencodeProjectId": "oc-project-123",
+      "penpotFileId": "penpot-file-123",
+      "createdAt": "2026-04-20T05:08:40.309Z",
+      "updatedAt": "2026-04-20T05:08:40.309Z"
+    },
+    "statusCode": 200,
+    "success": true,
+    "duration": 1
+  },
+  {
+    "timestamp": "2026-04-20T07:04:34.265Z",
+    "testName": "Get Project Sessions",
+    "endpoint": "/api/projects/project-1/sessions",
+    "method": "GET",
+    "request": null,
+    "response": [
+      {
+        "id": "session-1776661720309",
+        "projectId": "project-1",
+        "name": "首页设计会话",
+        "createdAt": "2026-04-20T05:08:40.309Z",
+        "updatedAt": "2026-04-20T05:08:40.309Z"
+      }
+    ],
+    "statusCode": 200,
+    "success": true,
+    "duration": 1
+  },
+  {
+    "timestamp": "2026-04-20T07:04:34.300Z",
+    "testName": "Create New Session",
+    "endpoint": "/api/projects/project-1/sessions",
+    "method": "POST",
+    "request": {
+      "name": "Full API Test Session"
+    },
+    "response": {
+      "id": "session-1776668674276",
+      "projectId": "project-1",
+      "name": "Full API Test Session",
+      "opencodeSessionId": "sdk-session-1776668674300",
+      "createdAt": "2026-04-20T07:04:34.276Z",
+      "updatedAt": "2026-04-20T07:04:34.300Z"
+    },
+    "statusCode": 201,
+    "success": true,
+    "duration": 35
+  },
+  {
+    "timestamp": "2026-04-20T07:04:34.302Z",
+    "testName": "Get Session by ID",
+    "endpoint": "/api/sessions/session-1776668674276",
+    "method": "GET",
+    "request": null,
+    "response": {
+      "id": "session-1776668674276",
+      "projectId": "project-1",
+      "name": "Full API Test Session",
+      "opencodeSessionId": "sdk-session-1776668674300",
+      "createdAt": "2026-04-20T07:04:34.276Z",
+      "updatedAt": "2026-04-20T07:04:34.300Z"
+    },
+    "statusCode": 200,
+    "success": true,
+    "duration": 2
+  },
+  {
+    "timestamp": "2026-04-20T07:04:34.303Z",
+    "testName": "Get Session Messages",
+    "endpoint": "/api/sessions/session-1776668674276/messages",
+    "method": "GET",
+    "request": null,
+    "response": [],
+    "statusCode": 200,
+    "success": true,
+    "duration": 1
+  },
+  {
+    "timestamp": "2026-04-20T07:04:34.312Z",
+    "testName": "Send Message",
+    "endpoint": "/api/sessions/session-1776668674276/messages",
+    "method": "POST",
+    "request": {
+      "content": "Hello from full API test!"
+    },
+    "response": {
+      "id": "msg-1776668674304",
+      "sessionId": "session-1776668674276",
+      "role": "user",
+      "content": "Hello from full API test!",
+      "timestamp": "2026-04-20T07:04:34.304Z"
+    },
+    "statusCode": 201,
+    "success": true,
+    "duration": 9
+  },
+  {
+    "timestamp": "2026-04-20T07:04:34.315Z",
+    "testName": "Get Updated Messages",
+    "endpoint": "/api/sessions/session-1776668674276/messages",
+    "method": "GET",
+    "request": null,
+    "response": [
+      {
+        "id": "msg-1776668674304",
+        "sessionId": "session-1776668674276",
+        "role": "user",
+        "content": "Hello from full API test!",
+        "timestamp": "2026-04-20T07:04:34.304Z"
+      }
+    ],
+    "statusCode": 200,
+    "success": true,
+    "duration": 3
+  },
+  {
+    "timestamp": "2026-04-20T07:04:34.325Z",
+    "testName": "Abort Session",
+    "endpoint": "/api/sessions/session-1776668674276/abort",
+    "method": "POST",
+    "request": null,
+    "response": {
+      "success": true
+    },
+    "statusCode": 200,
+    "success": true,
+    "duration": 10
+  },
+  {
+    "timestamp": "2026-04-20T07:04:34.328Z",
+    "testName": "Error: Create Project without name",
+    "endpoint": "/api/projects",
+    "method": "POST",
+    "request": {},
+    "response": {
+      "error": "Project name is required"
+    },
+    "statusCode": 400,
+    "success": false,
+    "duration": 3
+  },
+  {
+    "timestamp": "2026-04-20T07:04:34.330Z",
+    "testName": "Error: Send Empty Message",
+    "endpoint": "/api/sessions/session-1776668674276/messages",
+    "method": "POST",
+    "request": {
+      "content": ""
+    },
+    "response": {
+      "error": "Content is required"
+    },
+    "statusCode": 400,
+    "success": false,
+    "duration": 2
+  },
+  {
+    "timestamp": "2026-04-20T07:04:34.331Z",
+    "testName": "Error: Get Non-existent Project",
+    "endpoint": "/api/projects/nonexistent-12345",
+    "method": "GET",
+    "request": null,
+    "response": {
+      "error": "Project not found"
+    },
+    "statusCode": 404,
+    "success": false,
+    "duration": 1
+  },
+  {
+    "timestamp": "2026-04-20T07:04:34.332Z",
+    "testName": "Error: Get Non-existent Session",
+    "endpoint": "/api/sessions/nonexistent-12345",
+    "method": "GET",
+    "request": null,
+    "response": {
+      "error": "Session not found"
+    },
+    "statusCode": 404,
+    "success": false,
+    "duration": 1
+  },
+  {
+    "timestamp": "2026-04-20T07:04:34.344Z",
+    "testName": "Create Another Project",
+    "endpoint": "/api/projects",
+    "method": "POST",
+    "request": {
+      "name": "Second Test Project"
+    },
+    "response": {
+      "id": "project-1776668674332",
+      "name": "Second Test Project",
+      "description": "AIPM project",
+      "workspacePath": "/Users/bytealiez/AIPM-Workspaces/project-1776668674332",
+      "opencodeProjectId": "sdk-session-1776668674340",
+      "penpotFileId": "penpot-file-1776668674333",
+      "createdAt": "2026-04-20T07:04:34.340Z",
+      "updatedAt": "2026-04-20T07:04:34.340Z"
+    },
+    "statusCode": 201,
+    "success": true,
+    "duration": 11
+  },
+  {
+    "timestamp": "2026-04-20T07:04:34.348Z",
+    "testName": "Create Another Session",
+    "endpoint": "/api/projects/project-1/sessions",
+    "method": "POST",
+    "request": {
+      "name": "Second Test Session"
+    },
+    "response": {
+      "id": "session-1776668674345",
+      "projectId": "project-1",
+      "name": "Second Test Session",
+      "opencodeSessionId": "sdk-session-1776668674347",
+      "createdAt": "2026-04-20T07:04:34.345Z",
+      "updatedAt": "2026-04-20T07:04:34.347Z"
+    },
+    "statusCode": 201,
+    "success": true,
+    "duration": 4
+  },
+  {
+    "timestamp": "2026-04-20T07:04:34.349Z",
+    "testName": "Get Second Session",
+    "endpoint": "/api/sessions/session-1776668674345",
+    "method": "GET",
+    "request": null,
+    "response": {
+      "id": "session-1776668674345",
+      "projectId": "project-1",
+      "name": "Second Test Session",
+      "opencodeSessionId": "sdk-session-1776668674347",
+      "createdAt": "2026-04-20T07:04:34.345Z",
+      "updatedAt": "2026-04-20T07:04:34.347Z"
+    },
+    "statusCode": 200,
+    "success": true,
+    "duration": 1
+  },
+  {
+    "timestamp": "2026-04-20T07:04:34.361Z",
+    "testName": "Send Second Message",
+    "endpoint": "/api/sessions/session-1776668674345/messages",
+    "method": "POST",
+    "request": {
+      "content": "Second test message"
+    },
+    "response": {
+      "id": "msg-1776668674349",
+      "sessionId": "session-1776668674345",
+      "role": "user",
+      "content": "Second test message",
+      "timestamp": "2026-04-20T07:04:34.349Z"
+    },
+    "statusCode": 201,
+    "success": true,
+    "duration": 12
+  }
+]

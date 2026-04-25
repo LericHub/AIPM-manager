@@ -1,18 +1,19 @@
 import app from "./app.js";
+import { logger } from "./logger/index.js";
 
 const BFF_PORT = process.env.PORT || 3001;
 
 async function main() {
   try {
-    console.log(`[Startup] Starting BFF server only (OpenCode server disabled for testing)...`);
+    logger.info("Starting BFF server only (OpenCode server disabled for testing)...");
     
     app.listen(BFF_PORT, () => {
-      console.log(`[Startup] BFF server running on http://localhost:${BFF_PORT}`);
-      console.log(`[Startup] Health check: http://localhost:${BFF_PORT}/health`);
-      console.log(`[Startup] BFF ready! ✨`);
+      logger.info(`BFF server running on http://localhost:${BFF_PORT}`);
+      logger.info(`Health check: http://localhost:${BFF_PORT}/health`);
+      logger.info("BFF ready! ✨");
     });
   } catch (error) {
-    console.error("[Startup] Failed to start:", error);
+    logger.error("Failed to start:", error);
     process.exit(1);
   }
 }

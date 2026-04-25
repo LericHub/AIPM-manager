@@ -24,7 +24,9 @@ export function getSessionsByProjectId(projectId: string): Session[] {
 export function createSession(
   projectId: string,
   name: string,
-  opencodeSessionId?: string
+  opencodeSessionId?: string,
+  providerId: string | null = null,
+  modelId: string | null = null,
 ): Session {
   const id = `session-${Date.now()}`;
   const now = new Date().toISOString();
@@ -33,6 +35,8 @@ export function createSession(
     projectId,
     name,
     opencodeSessionId,
+    providerId,
+    modelId,
     createdAt: now,
     updatedAt: now,
   };
@@ -87,7 +91,9 @@ export function createProject(
   description: string,
   workspacePath: string,
   opencodeProjectId: string,
-  penpotFileId: string
+  penpotProjectId: string | null,
+  penpotFileId: string | null,
+  penpotTeamId: string | null
 ): Project {
   const now = new Date().toISOString();
   const project: Project = {
@@ -96,12 +102,18 @@ export function createProject(
     description,
     workspacePath,
     opencodeProjectId,
+    penpotProjectId,
     penpotFileId,
+    penpotTeamId,
     createdAt: now,
     updatedAt: now,
   };
   projects.set(id, project);
   return project;
+}
+
+export function deleteProject(id: string): boolean {
+  return projects.delete(id);
 }
 
 export function seedData(): void {
@@ -112,11 +124,13 @@ export function seedData(): void {
     "一个电商应用的原型设计项目",
     "/Users/bytealiez/Documents/Code/AIPM-manager",
     "oc-project-123",
-    "penpot-file-123"
+    "penpot-project-123",
+    "penpot-file-123",
+    "2f2b18c2-ccdd-81b2-8007-dfa81d582a21"
   );
 
-  createSession(projectId, "首页设计会话");
-  console.log("Memory storage seeded with test data");
+  const initialSession = createSession(projectId, "首页设计会话", "initial-session-123");
+  console.log("Memory storage seeded with test data, sessionId:", initialSession.id);
 }
 
 seedData();
