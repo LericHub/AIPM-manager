@@ -156,11 +156,18 @@ export function AIChat() {
   const [isModelsLoading, setIsModelsLoading] = useState(false);
   const [isSavingModel, setIsSavingModel] = useState(false);
   const isStoppingRef = useRef(false);
+  const isComposingRef = useRef(false);
+  const suppressNextEnterRef = useRef(false);
+  const scrollRequestIdRef = useRef(0);
   const eventSourceRef = useRef<(() => void) | null>(null);
   const senderRef = useRef<SenderRef | null>(null);
   const currentAIMessageIdRef = useRef<string | null>(null);
   const messageListRef = useRef<HTMLDivElement | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const [pendingBottomAnchor, setPendingBottomAnchor] = useState<{
+    id: number;
+    behavior: ScrollBehavior;
+  } | null>(null);
 
   const activeSession = sessions.find((s) => s.id === activeSessionId);
 
@@ -176,6 +183,22 @@ export function AIChat() {
       }
     });
   }, []);
+
+  const requestBottomAnchor = useCallback((behavior: ScrollBehavior = "smooth") => {
+    scrollRequestIdRef.current += 1;
+    setPendingBottomAnchor({
+      id: scrollRequestIdRef.current,
+      behavior,
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!pendingBottomAnchor) {
+      return;
+    }
+
+    scrollToBottom(pendingBottomAnchor.behavior);
+  }, [pendingBottomAnchor, scrollToBottom]);
 
   const appendCompactionDivider = useCallback((sessionId: string) => {
     setSessions((prevSessions) =>
@@ -238,11 +261,15 @@ export function AIChat() {
     }
 
     const handleCompositionStart = () => {
+      isComposingRef.current = true;
+      suppressNextEnterRef.current = false;
       setIsComposing(true);
     };
 
     const handleCompositionEnd = () => {
+      suppressNextEnterRef.current = true;
       window.setTimeout(() => {
+        isComposingRef.current = false;
         setIsComposing(false);
       }, 0);
     };
@@ -295,7 +322,7 @@ export function AIChat() {
             }
             return prevMsgId;
           });
-          scrollToBottom();
+          requestBottomAnchor("smooth");
           break;
 
         case "session_updated":
@@ -341,7 +368,7 @@ export function AIChat() {
                 return s;
               })
             );
-            scrollToBottom();
+            requestBottomAnchor("smooth");
           }
           break;
 
@@ -375,7 +402,7 @@ export function AIChat() {
               return s;
             })
           );
-          scrollToBottom();
+          requestBottomAnchor("smooth");
           break;
 
         case "error":
@@ -402,7 +429,7 @@ export function AIChat() {
                 })
               );
             }
-            scrollToBottom();
+            requestBottomAnchor("smooth");
           }
           break;
 
@@ -460,7 +487,7 @@ export function AIChat() {
 
     eventSourceRef.current = unsubscribe;
     return unsubscribe;
-  }, [appendCompactionDivider, markMessageStopped, scrollToBottom]);
+  }, [appendCompactionDivider, markMessageStopped, requestBottomAnchor]);
 
   const loadSessionMessages = useCallback(async (sessionId: string) => {
     try {
@@ -608,7 +635,7 @@ export function AIChat() {
   }, [activeSessionId, models, persistSessionModel, updateSessionModelState]);
 
   const handleSend = async (value: string) => {
-    if (!value.trim() || isGenerating || !activeSessionId || isComposing) return;
+    if (!value.trim() || isGenerating || !activeSessionId || isComposingRef.current || isComposing) return;
 
     const content = value.trim();
     const optimisticUserMessageId = `msg-user-${Date.now()}`;
@@ -650,7 +677,7 @@ export function AIChat() {
           : s
       )
     );
-    scrollToBottom();
+    requestBottomAnchor("auto");
 
     try {
       const userMessage = await api.sessions.sendMessage(activeSessionId, content);
@@ -729,8 +756,29 @@ export function AIChat() {
   };
 
   const handleSenderKeyDown = (event: React.KeyboardEvent) => {
-    const nativeEvent = event.nativeEvent as KeyboardEvent & { isComposing?: boolean };
-    if (event.key === "Enter" && (nativeEvent.isComposing || isComposing)) {
+    const nativeEvent = event.nativeEvent as KeyboardEvent & {
+      isComposing?: boolean;
+      keyCode?: number;
+      which?: number;
+    };
+
+    if (suppressNextEnterRef.current && event.key !== "Enter") {
+      suppressNextEnterRef.current = false;
+    }
+
+    const isImeConfirmingEnter =
+      event.key === "Enter" &&
+      (
+        nativeEvent.isComposing ||
+        isComposingRef.current ||
+        isComposing ||
+        suppressNextEnterRef.current ||
+        nativeEvent.keyCode === 229 ||
+        nativeEvent.which === 229
+      );
+
+    if (isImeConfirmingEnter) {
+      suppressNextEnterRef.current = false;
       event.preventDefault();
       event.stopPropagation();
       return false;
