@@ -7,6 +7,7 @@ export interface Project {
   penpotProjectId: string | null;
   penpotFileId: string | null;
   penpotTeamId: string | null;
+  penpotPageId: string | null;
   createdAt: string;
   updatedAt: string;
 }

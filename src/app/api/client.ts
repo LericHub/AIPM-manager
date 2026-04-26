@@ -9,6 +9,7 @@ export interface Project {
   penpotProjectId: string | null;
   penpotFileId: string | null;
   penpotTeamId: string | null;
+  penpotPageId: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -22,8 +23,31 @@ export interface Session {
   projectId: string;
   name: string;
   opencodeSessionId?: string;
+  providerId: string | null;
+  modelId: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface ModelDefinition {
+  id: string;
+  name?: string;
+}
+
+export interface ModelProvider {
+  id: string;
+  name?: string;
+  models: Record<string, ModelDefinition>;
+}
+
+export interface ModelsResponse {
+  providers: ModelProvider[];
+  default: Record<string, string>;
+}
+
+export interface SessionModelResponse {
+  providerId: string | null;
+  modelId: string | null;
 }
 
 export interface ChatMessage {
@@ -84,6 +108,10 @@ async function fetchAPI<T>(
 }
 
 export const api = {
+  models: {
+    list: () => fetchAPI<ModelsResponse>("/models"),
+  },
+
   projects: {
     list: () => fetchAPI<Project[]>("/projects"),
     get: (projectId: string) => fetchAPI<Project>(`/projects/${projectId}`),
@@ -109,6 +137,8 @@ export const api = {
 
   sessions: {
     get: (sessionId: string) => fetchAPI<Session>(`/sessions/${sessionId}`),
+    getModel: (sessionId: string) =>
+      fetchAPI<SessionModelResponse>(`/sessions/${sessionId}/model`),
     getMessages: (sessionId: string) =>
       fetchAPI<ChatMessage[]>(`/sessions/${sessionId}/messages`),
     compose: (sessionId: string) =>
@@ -123,6 +153,11 @@ export const api = {
     abort: (sessionId: string) =>
       fetchAPI<{ success: boolean }>(`/sessions/${sessionId}/abort`, {
         method: "POST",
+      }),
+    setModel: (sessionId: string, providerId: string, modelId: string) =>
+      fetchAPI<SessionModelResponse>(`/sessions/${sessionId}/model`, {
+        method: "PUT",
+        body: JSON.stringify({ providerId, modelId }),
       }),
     subscribeToEvents: (
       sessionId: string,

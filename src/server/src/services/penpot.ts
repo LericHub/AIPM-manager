@@ -12,6 +12,7 @@ type PenpotConfig = {
   baseUrl: string;
   accessToken: string;
   teamId: string;
+  pageId: string | null;
 };
 
 class PenpotService {
@@ -25,6 +26,7 @@ class PenpotService {
     const baseUrl = process.env.PENPOT_BASE_URL?.trim();
     const accessToken = process.env.PENPOT_ACCESS_TOKEN?.trim();
     const teamId = process.env.PENPOT_TEAM_ID?.trim();
+    const pageId = process.env.PENPOT_PAGE_ID?.trim() || null;
 
     if (!baseUrl || !accessToken || !teamId) {
       logger.warn("Penpot service is not fully configured", {
@@ -39,6 +41,7 @@ class PenpotService {
       baseUrl: baseUrl.replace(/\/$/, ""),
       accessToken,
       teamId,
+      pageId,
     };
   }
 
@@ -100,9 +103,18 @@ class PenpotService {
     return this.config !== null;
   }
 
-  getWorkspaceUrl(fileId: string): string {
+  getWorkspaceUrl(fileId: string, pageId?: string | null): string {
     const config = this.getConfig();
-    return `${config.baseUrl}/#/workspace?team-id=${config.teamId}&file-id=${fileId}`;
+    const hashParams = new URLSearchParams();
+    hashParams.set("team-id", config.teamId);
+    hashParams.set("file-id", fileId);
+
+    const resolvedPageId = pageId ?? config.pageId;
+    if (resolvedPageId) {
+      hashParams.set("page-id", resolvedPageId);
+    }
+
+    return `${config.baseUrl}/#/workspace?${hashParams.toString()}`;
   }
 
   async createProject(name: string): Promise<string> {

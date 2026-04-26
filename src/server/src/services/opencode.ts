@@ -26,6 +26,7 @@ class OpenCodeService {
   private clients: Map<string, ReturnType<typeof createOpencodeClient>> = new Map();
   private eventListeners: Map<string, Set<(event: SSEEvent) => void>> = new Map();
   private abortControllers: Map<string, AbortController> = new Map();
+  private stoppingSessions: Set<string> = new Set();
   private providersCache:
     | { expiresAt: number; value: { providers: unknown[]; default: Record<string, string> } }
     | null = null;
@@ -168,6 +169,9 @@ class OpenCodeService {
   async prompt(ocSessionId: string, message: string) {
     logger.info("[OpenCode] prompt called", { ocSessionId, message });
 
+    // 清除停止标记
+    this.stoppingSessions.delete(ocSessionId);
+
     const session = db.getSessionByOpencodeId(ocSessionId);
     logger.info("[OpenCode] Got session from DB", { session });
     
@@ -230,6 +234,9 @@ class OpenCodeService {
   async abort(ocSessionId: string) {
     logger.info("Aborting session", { ocSessionId });
 
+    // 标记会话为正在停止
+    this.stoppingSessions.add(ocSessionId);
+
     const session = db.getSessionByOpencodeId(ocSessionId);
     if (!session) {
       logger.warn("Session not found for abort, just updating status", { ocSessionId });
@@ -237,6 +244,12 @@ class OpenCodeService {
         type: "session_updated",
         data: { status: "idle" },
       });
+      
+      // 2秒后清除停止标记
+      setTimeout(() => {
+        this.stoppingSessions.delete(ocSessionId);
+      }, 2000);
+      
       return { success: true };
     }
 
@@ -256,6 +269,11 @@ class OpenCodeService {
       type: "session_updated",
       data: { status: "idle" },
     });
+
+    // 2秒后清除停止标记
+    setTimeout(() => {
+      this.stoppingSessions.delete(ocSessionId);
+    }, 2000);
 
     return { success: true };
   }
@@ -620,6 +638,14 @@ class OpenCodeService {
   }
 
   private emitEvent(ocSessionId: string, event: SSEEvent) {
+    // 如果会话正在停止，只发送 session_updated 事件来更新状态
+    if (this.stoppingSessions.has(ocSessionId)) {
+      if (event.type !== "session_updated") {
+        console.log(`[OpenCode DEBUG] Ignoring event for stopping session: ${ocSessionId}`, event);
+        return;
+      }
+    }
+    
     console.log(`[OpenCode DEBUG] emitEvent called for ocSessionId: ${ocSessionId}`);
     console.log(`[OpenCode DEBUG] Event:`, event);
     console.log(`[OpenCode DEBUG] Current eventListeners keys:`, Array.from(this.eventListeners.keys()));

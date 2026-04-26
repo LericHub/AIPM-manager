@@ -16,6 +16,17 @@ export async function getSessionModel(
   }
 
   if (!session.opencodeSessionId) {
+    if (!session.providerId || !session.modelId) {
+      const project = db.getProjectById(session.projectId);
+      const providers = await openCodeService.getProviders(project?.workspacePath);
+      const [providerId, modelId] = Object.entries(providers.default)[0] ?? [null, null];
+
+      return {
+        providerId,
+        modelId,
+      };
+    }
+
     return {
       providerId: session.providerId,
       modelId: session.modelId,
@@ -31,11 +42,28 @@ export async function setSessionModel(
   modelId: string,
 ): Promise<{ providerId: string; modelId: string } | undefined> {
   const session = db.getSessionById(sessionId);
-  if (!session?.opencodeSessionId) {
+  if (!session) {
     return undefined;
   }
 
-  return openCodeService.setSessionModel(session.opencodeSessionId, providerId, modelId);
+  let ocSessionId = session.opencodeSessionId;
+
+  if (!ocSessionId) {
+    const project = db.getProjectById(session.projectId);
+    if (!project) {
+      throw new Error(`Project not found: ${session.projectId}`);
+    }
+
+    const ocSession = await openCodeService.createSession(project.workspacePath);
+    db.updateSessionOpencodeId(session.id, ocSession.id);
+    ocSessionId = ocSession.id;
+  }
+
+  if (!ocSessionId) {
+    throw new Error(`Session has no opencodeSessionId: ${sessionId}`);
+  }
+
+  return openCodeService.setSessionModel(ocSessionId, providerId, modelId);
 }
 
 export async function createSession(

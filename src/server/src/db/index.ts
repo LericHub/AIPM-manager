@@ -28,6 +28,7 @@ ensureColumn("sessions", "provider_id", "TEXT");
 ensureColumn("sessions", "model_id", "TEXT");
 ensureColumn("projects", "penpot_project_id", "TEXT");
 ensureColumn("projects", "penpot_team_id", "TEXT");
+ensureColumn("projects", "penpot_page_id", "TEXT");
 
 function mapProject(row: any): Project {
   return {
@@ -39,6 +40,7 @@ function mapProject(row: any): Project {
     penpotProjectId: row.penpot_project_id ?? null,
     penpotFileId: row.penpot_file_id ?? null,
     penpotTeamId: row.penpot_team_id ?? null,
+    penpotPageId: row.penpot_page_id ?? null,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -179,11 +181,12 @@ export function createProject(
   opencodeProjectId: string,
   penpotProjectId: string | null,
   penpotFileId: string | null,
-  penpotTeamId: string | null
+  penpotTeamId: string | null,
+  penpotPageId: string | null
 ): Project {
   const now = new Date().toISOString();
   const stmt = db.prepare(
-    "INSERT INTO projects (id, name, description, workspace_path, opencode_project_id, penpot_project_id, penpot_file_id, penpot_team_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+    "INSERT INTO projects (id, name, description, workspace_path, opencode_project_id, penpot_project_id, penpot_file_id, penpot_team_id, penpot_page_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
   );
   stmt.run(
     id,
@@ -194,6 +197,7 @@ export function createProject(
     penpotProjectId,
     penpotFileId,
     penpotTeamId,
+    penpotPageId,
     now,
     now
   );
@@ -206,6 +210,7 @@ export function createProject(
     penpotProjectId,
     penpotFileId,
     penpotTeamId,
+    penpotPageId,
     createdAt: now,
     updatedAt: now,
   };
@@ -220,7 +225,7 @@ export function deleteProject(id: string): boolean {
 export function seedData(): void {
   const projectId = "project-1";
   const projectStmt = db.prepare(
-    "INSERT OR IGNORE INTO projects (id, name, description, workspace_path, opencode_project_id, penpot_project_id, penpot_file_id, penpot_team_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+    "INSERT OR IGNORE INTO projects (id, name, description, workspace_path, opencode_project_id, penpot_project_id, penpot_file_id, penpot_team_id, penpot_page_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
   );
   projectStmt.run(
     projectId,
@@ -230,7 +235,8 @@ export function seedData(): void {
     "oc-project-123",
     "penpot-project-123",
     "penpot-file-123",
-    process.env.PENPOT_TEAM_ID ?? "2f2b18c2-ccdd-81b2-8007-dfa81d582a21"
+    process.env.PENPOT_TEAM_ID ?? "2f2b18c2-ccdd-81b2-8007-dfa81d582a21",
+    process.env.PENPOT_PAGE_ID ?? "2f2b18c2-ccdd-81b2-8007-e052bf4f098c"
   );
 
   const sessionId = "session-1";

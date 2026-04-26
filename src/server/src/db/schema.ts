@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS projects (
   penpot_project_id TEXT,
   penpot_file_id TEXT,
   penpot_team_id TEXT,
+  penpot_page_id TEXT,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );

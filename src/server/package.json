@@ -12,6 +12,7 @@
     "axios": "^1.15.1",
     "better-sqlite3": "^9.6.0",
     "cors": "^2.8.5",
+    "dotenv": "^17.4.2",
     "eventsource": "^4.1.0",
     "express": "^4.19.2",
     "uuid": "^14.0.0",

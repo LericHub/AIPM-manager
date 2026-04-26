@@ -47,6 +47,7 @@ export async function createProject(name: string): Promise<Project> {
     penpotProjectId = await penpotService.createProject(name);
     const penpotFileId = await penpotService.createFile(penpotProjectId, name);
     const penpotTeamId = penpotService.getTeamId();
+    const penpotPageId = process.env.PENPOT_PAGE_ID?.trim() || null;
 
     const project = db.createProject(
       projectId,
@@ -56,7 +57,8 @@ export async function createProject(name: string): Promise<Project> {
       openCodeResult.projectId,
       penpotProjectId,
       penpotFileId,
-      penpotTeamId
+      penpotTeamId,
+      penpotPageId
     );
 
     await createSession(projectId, "Session 1");
@@ -102,7 +104,7 @@ export async function getPenpotWorkspaceUrl(projectId: string): Promise<string |
     return null;
   }
 
-  return penpotService.getWorkspaceUrl(project.penpotFileId);
+  return penpotService.getWorkspaceUrl(project.penpotFileId, project.penpotPageId);
 }
 
 export async function getProjectSessions(projectId: string): Promise<Session[]> {

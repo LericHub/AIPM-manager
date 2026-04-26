@@ -93,7 +93,8 @@ export function createProject(
   opencodeProjectId: string,
   penpotProjectId: string | null,
   penpotFileId: string | null,
-  penpotTeamId: string | null
+  penpotTeamId: string | null,
+  penpotPageId: string | null
 ): Project {
   const now = new Date().toISOString();
   const project: Project = {
@@ -105,6 +106,7 @@ export function createProject(
     penpotProjectId,
     penpotFileId,
     penpotTeamId,
+    penpotPageId,
     createdAt: now,
     updatedAt: now,
   };
@@ -126,7 +128,8 @@ export function seedData(): void {
     "oc-project-123",
     "penpot-project-123",
     "penpot-file-123",
-    "2f2b18c2-ccdd-81b2-8007-dfa81d582a21"
+    "2f2b18c2-ccdd-81b2-8007-dfa81d582a21",
+    "2f2b18c2-ccdd-81b2-8007-e052bf4f098c"
   );
 
   const initialSession = createSession(projectId, "首页设计会话", "initial-session-123");

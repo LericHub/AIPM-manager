@@ -13,6 +13,7 @@ import {
   message,
   Collapse,
   Tag,
+  Select,
 } from "antd";
 import {
   ArrowLeftOutlined,
@@ -27,14 +28,21 @@ import {
 import {
   Welcome,
   Sender,
-  Think,
-  Prompts,
 } from "@ant-design/x";
 import logo from "../../imports/logo.png";
-import { api, type Project as ApiProject, type Session, type ChatMessage, type SSEEvent } from "../api/client";
+import {
+  api,
+  type Project as ApiProject,
+  type Session,
+  type ChatMessage,
+  type SSEEvent,
+  type ModelsResponse,
+  type ModelProvider,
+  type SessionModelResponse,
+} from "../api/client";
 
-const { Header, Content } = Layout;
-const { Title, Text } = Typography;
+const { Header } = Layout;
+const { Text } = Typography;
 const { Panel } = Collapse;
 
 const SUGGESTIONS = [
@@ -73,6 +81,46 @@ function sortSessionsByRecency(sessionList: Session[]) {
   });
 }
 
+function getModelLabel(provider: ModelProvider, modelId: string) {
+  const model = provider.models[modelId];
+  const modelLabel = model?.name || model?.id || modelId;
+  return `${modelLabel}`;
+}
+
+function resolveModelSelection(
+  models: ModelsResponse,
+  current: SessionModelResponse,
+): SessionModelResponse {
+  const { providers, default: defaultModels } = models;
+
+  if (current.providerId && current.modelId) {
+    const provider = providers.find((item) => item.id === current.providerId);
+    if (provider?.models[current.modelId]) {
+      return current;
+    }
+
+    const firstModelId = provider ? Object.keys(provider.models)[0] ?? null : null;
+    if (provider && firstModelId) {
+      return { providerId: provider.id, modelId: firstModelId };
+    }
+  }
+
+  for (const [providerId, modelId] of Object.entries(defaultModels)) {
+    const provider = providers.find((item) => item.id === providerId);
+    if (provider?.models[modelId]) {
+      return { providerId, modelId };
+    }
+  }
+
+  const firstProvider = providers.find((item) => Object.keys(item.models).length > 0);
+  const firstModelId = firstProvider ? Object.keys(firstProvider.models)[0] ?? null : null;
+
+  return {
+    providerId: firstProvider?.id ?? null,
+    modelId: firstModelId,
+  };
+}
+
 export function AIChat() {
   const { projectId } = useParams();
   const navigate = useNavigate();
@@ -86,6 +134,12 @@ export function AIChat() {
   const [currentAIMessageId, setCurrentAIMessageId] = useState<string | null>(null);
   const [toolCallsCollapsed, setToolCallsCollapsed] = useState(false);
   const [penpotWorkspaceUrl, setPenpotWorkspaceUrl] = useState<string | null>(null);
+  const [models, setModels] = useState<ModelsResponse | null>(null);
+  const [selectedProviderId, setSelectedProviderId] = useState<string | null>(null);
+  const [selectedModelId, setSelectedModelId] = useState<string | null>(null);
+  const [isModelsLoading, setIsModelsLoading] = useState(false);
+  const [isSavingModel, setIsSavingModel] = useState(false);
+  const isStoppingRef = useRef(false);
   const eventSourceRef = useRef<(() => void) | null>(null);
 
   const activeSession = sessions.find((s) => s.id === activeSessionId);
@@ -98,6 +152,12 @@ export function AIChat() {
     }
 
     const unsubscribe = api.sessions.subscribeToEvents(targetSessionId, (event: SSEEvent) => {
+      // 如果正在停止，忽略所有事件
+      if (isStoppingRef.current) {
+        console.log("[Frontend] Ignoring event due to stopping:", event);
+        return;
+      }
+      
       console.log("[Frontend] Received SSE event:", event);
       
       switch (event.type) {
@@ -284,14 +344,44 @@ export function AIChat() {
     }
   }, []);
 
+  const updateSessionModelState = useCallback((sessionId: string, model: SessionModelResponse) => {
+    setSelectedProviderId(model.providerId);
+    setSelectedModelId(model.modelId);
+    setSessions((prev) =>
+      prev.map((session) =>
+        session.id === sessionId
+          ? {
+              ...session,
+              providerId: model.providerId,
+              modelId: model.modelId,
+            }
+          : session
+      )
+    );
+  }, []);
+
+  const persistSessionModel = useCallback(
+    async (sessionId: string, providerId: string, modelId: string, options?: { silent?: boolean }) => {
+      const savedModel = await api.sessions.setModel(sessionId, providerId, modelId);
+      updateSessionModelState(sessionId, savedModel);
+      if (!options?.silent) {
+        message.success("模型已切换");
+      }
+      return savedModel;
+    },
+    [updateSessionModelState],
+  );
+
   useEffect(() => {
     async function loadData() {
       if (!projectId) return;
       try {
         setLoading(true);
-        const [projectData, sessionsData] = await Promise.all([
+        setIsModelsLoading(true);
+        const [projectData, sessionsData, modelsData] = await Promise.all([
           api.projects.get(projectId),
           api.projects.getSessions(projectId),
+          api.models.list(),
         ]);
 
         let penpotUrl: string | null = null;
@@ -304,6 +394,7 @@ export function AIChat() {
 
         setProject(projectData);
         setPenpotWorkspaceUrl(penpotUrl);
+        setModels(modelsData);
 
         const sortedSessions = sortSessionsByRecency(sessionsData);
         const activeSession = sortedSessions[0] ?? await api.projects.createSession(projectId);
@@ -327,6 +418,7 @@ export function AIChat() {
         message.error("加载项目失败");
       } finally {
         setLoading(false);
+        setIsModelsLoading(false);
       }
     }
     loadData();
@@ -346,6 +438,43 @@ export function AIChat() {
     };
   }, [activeSessionId, loadSessionMessages, subscribeToSSE]);
 
+  useEffect(() => {
+    async function loadActiveSessionModel() {
+      if (!activeSessionId || !models) {
+        return;
+      }
+
+      try {
+        const sessionModel = await api.sessions.getModel(activeSessionId);
+        const resolvedModel = resolveModelSelection(models, sessionModel);
+        updateSessionModelState(activeSessionId, resolvedModel);
+
+        if (
+          resolvedModel.providerId &&
+          resolvedModel.modelId &&
+          (
+            resolvedModel.providerId !== sessionModel.providerId ||
+            resolvedModel.modelId !== sessionModel.modelId
+          ) &&
+          sessionModel.providerId !== null &&
+          sessionModel.modelId !== null
+        ) {
+          await persistSessionModel(
+            activeSessionId,
+            resolvedModel.providerId,
+            resolvedModel.modelId,
+            { silent: true },
+          );
+        }
+      } catch (error) {
+        console.error("Failed to load session model:", error);
+        message.error("加载模型配置失败");
+      }
+    }
+
+    loadActiveSessionModel();
+  }, [activeSessionId, models, persistSessionModel, updateSessionModelState]);
+
   const handleSend = async (value: string) => {
     if (!value.trim() || isGenerating || !activeSessionId) return;
 
@@ -354,6 +483,9 @@ export function AIChat() {
     const optimisticAIMessageId = `msg-ai-${Date.now()}`;
     const optimisticTimestamp = new Date().toISOString();
 
+    // 清除停止标志
+    isStoppingRef.current = false;
+    
     setInputValue("");
     setIsGenerating(true);
     setCurrentAIMessageId(optimisticAIMessageId);
@@ -422,15 +554,30 @@ export function AIChat() {
   };
 
   const handleStop = async () => {
-    if (!activeSessionId) return;
+    if (!activeSessionId || !isGenerating) return;
+    
     try {
+      // 设置停止标志
+      isStoppingRef.current = true;
+      
+      // 调用后端停止接口
       await api.sessions.abort(activeSessionId);
+      
+      // 立即更新状态
       setIsGenerating(false);
       setCurrentAIMessageId(null);
+      
       message.info("已停止生成");
+      
+      // 延迟一段时间后清除停止标志，防止影响下一次对话
+      setTimeout(() => {
+        isStoppingRef.current = false;
+      }, 2000);
     } catch (error) {
       console.error("Failed to abort:", error);
       message.error("停止失败");
+      // 出错时也要清除停止标志
+      isStoppingRef.current = false;
     }
   };
 
@@ -453,6 +600,27 @@ export function AIChat() {
 
   const handleSuggestionClick = (text: string) => {
     handleSend(text);
+  };
+
+  const handleModelChange = async (value: string) => {
+    if (!activeSessionId || isSavingModel) {
+      return;
+    }
+
+    const [providerId, modelId] = value.split("/");
+    if (!providerId || !modelId) {
+      return;
+    }
+
+    setIsSavingModel(true);
+    try {
+      await persistSessionModel(activeSessionId, providerId, modelId);
+    } catch (error) {
+      console.error("Failed to update model:", error);
+      message.error(error instanceof Error ? error.message : "模型切换失败");
+    } finally {
+      setIsSavingModel(false);
+    }
   };
 
   if (loading) {
@@ -488,6 +656,17 @@ export function AIChat() {
 
   const messages = activeSession?.messages || [];
   const hasMessages = messages.length > 0;
+  const modelOptions = (models?.providers || [])
+    .filter((provider) => Object.keys(provider.models).length > 0)
+    .map((provider) => ({
+      label: provider.name || provider.id,
+      options: Object.keys(provider.models).map((modelId) => ({
+        value: `${provider.id}/${modelId}`,
+        label: getModelLabel(provider, modelId),
+      })),
+    }));
+  const selectedModelValue =
+    selectedProviderId && selectedModelId ? `${selectedProviderId}/${selectedModelId}` : undefined;
 
   const handleOpenPenpot = () => {
     if (!penpotWorkspaceUrl) {
@@ -529,19 +708,10 @@ export function AIChat() {
               ),
             },
             { title: project.name },
-            { title: <Text type="primary">{activeSession?.name || "新会话"}</Text> },
           ]}
         />
 
         <div style={{ flex: 1 }} />
-
-        <Button
-          icon={<ExportOutlined />}
-          onClick={handleOpenPenpot}
-          disabled={!penpotWorkspaceUrl}
-        >
-          Open in Penpot
-        </Button>
 
         <Avatar
           style={{
@@ -584,14 +754,14 @@ export function AIChat() {
                             justifyContent: isAssistant ? "flex-start" : "flex-end",
                           }}
                         >
-                          <div
-                            style={{
-                              maxWidth: "82%",
-                              display: "flex",
-                              flexDirection: isAssistant ? "row" : "row-reverse",
-                              alignItems: "flex-start",
-                              gap: "10px",
-                            }}
+                           <div
+                             style={{
+                               maxWidth: "82%",
+                               display: "flex",
+                               flexDirection: "row",
+                               alignItems: "flex-start",
+                               gap: "10px",
+                             }}
                           >
                             <Avatar
                               size={32}
@@ -692,18 +862,54 @@ export function AIChat() {
               borderTop: "1px solid #F0F0F0",
               background: "#fff",
             }}>
-              <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 12 }}>
-                <Button onClick={handleCompose} loading={isCompacting} disabled={!activeSessionId || isGenerating}>
-                  压缩上下文
-                </Button>
+              <div
+                style={{
+                  border: "1px solid #E7E7E7",
+                  borderRadius: 10,
+                  overflow: "hidden",
+                  background: "#F3F3F3",
+                }}
+              >
+                 <div style={{ padding: 10, background: "#fff" }}>
+                   <Sender
+                     value={inputValue}
+                     onChange={setInputValue}
+                     onSubmit={handleSend}
+                     loading={isGenerating}
+                     placeholder="描述您想要的产品设计，AI 将为您生成原型图...（Enter 发送，Shift+Enter 换行）"
+                   />
+                 </div>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 12,
+                    padding: "10px 12px",
+                    background: "#F3F3F3",
+                  }}
+                >
+                  <Select
+                    value={selectedModelValue}
+                    options={modelOptions}
+                    onChange={handleModelChange}
+                    loading={isModelsLoading}
+                    disabled={!activeSessionId || isGenerating || isSavingModel || modelOptions.length === 0}
+                    placeholder="选择模型"
+                    variant="borderless"
+                    popupMatchSelectWidth={280}
+                    style={{ minWidth: 180, flex: "0 0 auto" }}
+                  />
+
+                  <Button
+                    onClick={handleCompose}
+                    loading={isCompacting}
+                    disabled={!activeSessionId || isGenerating}
+                  >
+                    压缩上下文
+                  </Button>
+                </div>
               </div>
-              <Sender
-                value={inputValue}
-                onChange={setInputValue}
-                onSubmit={handleSend}
-                loading={isGenerating}
-                placeholder="描述您想要的产品设计，AI 将为您生成原型图...（Enter 发送，Shift+Enter 换行）"
-              />
             </div>
           </div>
         </Splitter.Panel>
@@ -750,17 +956,47 @@ export function AIChat() {
                 border: "1px solid #E7E7E7",
               }}>
                 {penpotWorkspaceUrl ? (
-                  <iframe
-                    src={penpotWorkspaceUrl}
+                  <div
                     style={{
                       width: "100%",
                       height: "100%",
-                      border: "none",
-                      display: "block",
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: 16,
+                      padding: 24,
+                      background:
+                        "linear-gradient(180deg, rgba(22,119,255,0.04) 0%, rgba(255,255,255,1) 32%)",
                     }}
-                    title={`${project.name} Penpot 原型预览`}
-                    sandbox="allow-same-origin allow-scripts allow-popups allow-forms allow-popups-to-escape-sandbox allow-downloads"
-                  />
+                  >
+                    <Result
+                      status="info"
+                      title="当前 Penpot 测试环境不支持 iframe 嵌入"
+                      subTitle="请在浏览器中打开下面的 Penpot 链接进行查看和编辑。"
+                    />
+
+                    <div
+                      style={{
+                        border: "1px solid #E7E7E7",
+                        borderRadius: 8,
+                        background: "#fff",
+                        padding: 12,
+                        wordBreak: "break-all",
+                      }}
+                    >
+                      <Text type="secondary" style={{ display: "block", fontSize: 12, marginBottom: 8 }}>
+                        Penpot URL
+                      </Text>
+                      <Text code copyable style={{ fontSize: 12, lineHeight: 1.6 }}>
+                        {penpotWorkspaceUrl}
+                      </Text>
+                    </div>
+
+                    <div style={{ display: "flex", justifyContent: "center" }}>
+                      <Button type="primary" icon={<ExportOutlined />} onClick={handleOpenPenpot}>
+                        在新标签页打开
+                      </Button>
+                    </div>
+                  </div>
                 ) : (
                   <div
                     style={{
@@ -785,20 +1021,7 @@ export function AIChat() {
         </Splitter.Panel>
       </Splitter>
 
-      {!hasMessages && (
-        <div style={{ 
-          position: "absolute", 
-          bottom: "100px", 
-          left: "20px", 
-          right: "420px",
-          zIndex: 50
-        }}>
-          <Prompts
-            items={SUGGESTIONS.map((text) => ({ text }))}
-            onItemClick={({ text }) => handleSuggestionClick(text)}
-          />
-        </div>
-      )}
+
     </Layout>
   );
 }
