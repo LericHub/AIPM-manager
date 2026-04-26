@@ -158,8 +158,9 @@ export function AIChat() {
   const isStoppingRef = useRef(false);
   const eventSourceRef = useRef<(() => void) | null>(null);
   const senderRef = useRef<SenderRef | null>(null);
-  const toolCollapseTimerRef = useRef<number | null>(null);
   const currentAIMessageIdRef = useRef<string | null>(null);
+  const messageListRef = useRef<HTMLDivElement | null>(null);
+  const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
   const activeSession = sessions.find((s) => s.id === activeSessionId);
 
@@ -167,14 +168,13 @@ export function AIChat() {
     currentAIMessageIdRef.current = currentAIMessageId;
   }, [currentAIMessageId]);
 
-  const resetToolCollapseTimer = useCallback(() => {
-    if (toolCollapseTimerRef.current !== null) {
-      window.clearTimeout(toolCollapseTimerRef.current);
-    }
-
-    toolCollapseTimerRef.current = window.setTimeout(() => {
-      setToolCallsCollapsed(true);
-    }, 3000);
+  const scrollToBottom = useCallback((behavior: ScrollBehavior = "smooth") => {
+    requestAnimationFrame(() => {
+      messagesEndRef.current?.scrollIntoView({ behavior, block: "end" });
+      if (messageListRef.current) {
+        messageListRef.current.scrollTop = messageListRef.current.scrollHeight;
+      }
+    });
   }, []);
 
   const appendCompactionDivider = useCallback((sessionId: string) => {
@@ -242,7 +242,9 @@ export function AIChat() {
     };
 
     const handleCompositionEnd = () => {
-      setIsComposing(false);
+      window.setTimeout(() => {
+        setIsComposing(false);
+      }, 0);
     };
 
     inputElement.addEventListener("compositionstart", handleCompositionStart);
@@ -253,14 +255,6 @@ export function AIChat() {
       inputElement.removeEventListener("compositionend", handleCompositionEnd);
     };
   }, [activeSessionId]);
-
-  useEffect(() => {
-    return () => {
-      if (toolCollapseTimerRef.current !== null) {
-        window.clearTimeout(toolCollapseTimerRef.current);
-      }
-    };
-  }, []);
 
   const subscribeToSSE = useCallback((targetSessionId: string) => {
     console.log("[Frontend] Subscribing to SSE for session:", targetSessionId);
@@ -301,6 +295,7 @@ export function AIChat() {
             }
             return prevMsgId;
           });
+          scrollToBottom();
           break;
 
         case "session_updated":
@@ -324,8 +319,6 @@ export function AIChat() {
               break;
             }
 
-            setToolCallsCollapsed(false);
-            resetToolCollapseTimer();
             const toolCallId = `tool-${Date.now()}`;
             setSessions((prevSessions) =>
               prevSessions.map((s) => {
@@ -348,12 +341,11 @@ export function AIChat() {
                 return s;
               })
             );
+            scrollToBottom();
           }
           break;
 
         case "tool_result":
-          setToolCallsCollapsed(false);
-          resetToolCollapseTimer();
           setSessions((prevSessions) =>
             prevSessions.map((s) => {
               if (s.id === targetSessionId) {
@@ -383,6 +375,7 @@ export function AIChat() {
               return s;
             })
           );
+          scrollToBottom();
           break;
 
         case "error":
@@ -409,6 +402,7 @@ export function AIChat() {
                 })
               );
             }
+            scrollToBottom();
           }
           break;
 
@@ -466,7 +460,7 @@ export function AIChat() {
 
     eventSourceRef.current = unsubscribe;
     return unsubscribe;
-  }, [appendCompactionDivider, markMessageStopped, resetToolCollapseTimer]);
+  }, [appendCompactionDivider, markMessageStopped, scrollToBottom]);
 
   const loadSessionMessages = useCallback(async (sessionId: string) => {
     try {
@@ -656,6 +650,7 @@ export function AIChat() {
           : s
       )
     );
+    scrollToBottom();
 
     try {
       const userMessage = await api.sessions.sendMessage(activeSessionId, content);
@@ -883,7 +878,7 @@ export function AIChat() {
             flexDirection: "column",
             overflow: "hidden",
           }}>
-            <div style={{ flex: 1, overflowY: "auto", padding: "16px 14px" }}>
+            <div ref={messageListRef} style={{ flex: 1, overflowY: "auto", padding: "16px 14px" }}>
               {!hasMessages ? (
                 <Welcome
                   title="AI 原型设计助手"
@@ -1052,6 +1047,7 @@ export function AIChat() {
                         </div>
                       );
                     })}
+                    <div ref={messagesEndRef} />
                   </div>
                 </>
               )}
