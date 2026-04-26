@@ -53,9 +53,12 @@ export interface SessionModelResponse {
 export interface ChatMessage {
   id: string;
   sessionId: string;
-  role: "user" | "assistant";
+  role: "user" | "assistant" | "system";
   content: string;
   timestamp: string;
+  type?: "user" | "assistant" | "system";
+  systemType?: "context_compaction" | "stopped";
+  stoppedAt?: string;
 }
 
 export type SSEEventType =

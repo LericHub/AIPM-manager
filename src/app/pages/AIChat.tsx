@@ -11,8 +11,6 @@ import {
   Splitter,
   Button,
   message,
-  Collapse,
-  Tag,
   Select,
 } from "antd";
 import {
@@ -22,12 +20,12 @@ import {
   DownOutlined,
   UpOutlined,
   ToolOutlined,
-  CheckCircleOutlined,
   ThunderboltOutlined as SparklesOutlined,
 } from "@ant-design/icons";
 import {
   Welcome,
   Sender,
+  type SenderRef,
 } from "@ant-design/x";
 import logo from "../../imports/logo.png";
 import {
@@ -43,7 +41,6 @@ import {
 
 const { Header } = Layout;
 const { Text } = Typography;
-const { Panel } = Collapse;
 
 const SUGGESTIONS = [
   "帮我设计一个电商 App 首页，包含 Banner、分类和推荐商品",
@@ -54,10 +51,12 @@ const SUGGESTIONS = [
 
 interface ToolCallEvent {
   id: string;
+  messageId: string;
   toolName: string;
   status: "calling" | "completed";
   timestamp: string;
   result?: string;
+  collapsed?: boolean;
 }
 
 interface SessionWithMessages extends Session {
@@ -68,6 +67,22 @@ interface SessionWithMessages extends Session {
 function mergeMessages(existing: ChatMessage[] = [], incoming: ChatMessage[] = []) {
   const incomingIds = new Set(incoming.map((message) => message.id));
   return [...incoming, ...existing.filter((message) => !incomingIds.has(message.id))];
+}
+
+function createSystemMessage(
+  sessionId: string,
+  systemType: NonNullable<ChatMessage["systemType"]>,
+  content: string,
+): ChatMessage {
+  return {
+    id: `system-${systemType}-${Date.now()}`,
+    sessionId,
+    role: "system",
+    type: "system",
+    systemType,
+    content,
+    timestamp: new Date().toISOString(),
+  };
 }
 
 function sortSessionsByRecency(sessionList: Session[]) {
@@ -131,8 +146,9 @@ export function AIChat() {
   const [inputValue, setInputValue] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
   const [isCompacting, setIsCompacting] = useState(false);
+  const [isComposing, setIsComposing] = useState(false);
   const [currentAIMessageId, setCurrentAIMessageId] = useState<string | null>(null);
-  const [toolCallsCollapsed, setToolCallsCollapsed] = useState(false);
+  const [toolCallsCollapsed, setToolCallsCollapsed] = useState(true);
   const [penpotWorkspaceUrl, setPenpotWorkspaceUrl] = useState<string | null>(null);
   const [models, setModels] = useState<ModelsResponse | null>(null);
   const [selectedProviderId, setSelectedProviderId] = useState<string | null>(null);
@@ -141,8 +157,110 @@ export function AIChat() {
   const [isSavingModel, setIsSavingModel] = useState(false);
   const isStoppingRef = useRef(false);
   const eventSourceRef = useRef<(() => void) | null>(null);
+  const senderRef = useRef<SenderRef | null>(null);
+  const toolCollapseTimerRef = useRef<number | null>(null);
+  const currentAIMessageIdRef = useRef<string | null>(null);
 
   const activeSession = sessions.find((s) => s.id === activeSessionId);
+
+  useEffect(() => {
+    currentAIMessageIdRef.current = currentAIMessageId;
+  }, [currentAIMessageId]);
+
+  const resetToolCollapseTimer = useCallback(() => {
+    if (toolCollapseTimerRef.current !== null) {
+      window.clearTimeout(toolCollapseTimerRef.current);
+    }
+
+    toolCollapseTimerRef.current = window.setTimeout(() => {
+      setToolCallsCollapsed(true);
+    }, 3000);
+  }, []);
+
+  const appendCompactionDivider = useCallback((sessionId: string) => {
+    setSessions((prevSessions) =>
+      prevSessions.map((session) => {
+        if (session.id !== sessionId) {
+          return session;
+        }
+
+        const messages = session.messages || [];
+        const lastMessage = messages[messages.length - 1];
+        if (lastMessage?.role === "system" && lastMessage.systemType === "context_compaction") {
+          return session;
+        }
+
+        return {
+          ...session,
+          messages: [
+            ...messages,
+            createSystemMessage(sessionId, "context_compaction", "以上为压缩后的历史对话"),
+          ],
+        };
+      }),
+    );
+  }, []);
+
+  const markMessageStopped = useCallback((sessionId: string, messageId: string | null) => {
+    if (!messageId) {
+      return;
+    }
+
+    setSessions((prevSessions) =>
+      prevSessions.map((session) => {
+        if (session.id !== sessionId) {
+          return session;
+        }
+
+        return {
+          ...session,
+          messages: (session.messages || []).map((messageItem) =>
+            messageItem.id === messageId && !messageItem.stoppedAt
+              ? {
+                  ...messageItem,
+                  stoppedAt: new Date().toISOString(),
+                }
+              : messageItem,
+          ),
+        };
+      }),
+    );
+  }, []);
+
+  useEffect(() => {
+    isStoppingRef.current = false;
+  }, [activeSessionId]);
+
+  useEffect(() => {
+    const inputElement = senderRef.current?.inputElement;
+    if (!inputElement) {
+      return undefined;
+    }
+
+    const handleCompositionStart = () => {
+      setIsComposing(true);
+    };
+
+    const handleCompositionEnd = () => {
+      setIsComposing(false);
+    };
+
+    inputElement.addEventListener("compositionstart", handleCompositionStart);
+    inputElement.addEventListener("compositionend", handleCompositionEnd);
+
+    return () => {
+      inputElement.removeEventListener("compositionstart", handleCompositionStart);
+      inputElement.removeEventListener("compositionend", handleCompositionEnd);
+    };
+  }, [activeSessionId]);
+
+  useEffect(() => {
+    return () => {
+      if (toolCollapseTimerRef.current !== null) {
+        window.clearTimeout(toolCollapseTimerRef.current);
+      }
+    };
+  }, []);
 
   const subscribeToSSE = useCallback((targetSessionId: string) => {
     console.log("[Frontend] Subscribing to SSE for session:", targetSessionId);
@@ -152,26 +270,20 @@ export function AIChat() {
     }
 
     const unsubscribe = api.sessions.subscribeToEvents(targetSessionId, (event: SSEEvent) => {
-      // 如果正在停止，忽略所有事件
-      if (isStoppingRef.current) {
-        console.log("[Frontend] Ignoring event due to stopping:", event);
-        return;
-      }
-      
       console.log("[Frontend] Received SSE event:", event);
       
       switch (event.type) {
         case "message_delta":
           setCurrentAIMessageId((prevMsgId) => {
             console.log("[Frontend] message_delta, prevMsgId:", prevMsgId);
-            if (prevMsgId) {
+            if (prevMsgId && !isStoppingRef.current) {
               setSessions((prevSessions) =>
                 prevSessions.map((s) => {
                   if (s.id === targetSessionId) {
                     return {
                       ...s,
                       messages: (s.messages || []).map((m) => {
-                        if (m.id === prevMsgId) {
+                        if (m.id === prevMsgId && !m.stoppedAt) {
                           const newContent = m.content + (event.data.delta as string || "");
                           console.log("[Frontend] Updating message content:", newContent);
                           return {
@@ -192,16 +304,28 @@ export function AIChat() {
           break;
 
         case "session_updated":
-          const status = event.data.status as string;
-          console.log("[Frontend] session_updated:", status);
-          setIsGenerating(status === "running");
-          if (status === "idle") {
-            setCurrentAIMessageId(null);
+          {
+            const status = event.data.status as string;
+            console.log("[Frontend] session_updated:", status);
+            setIsGenerating(status === "running");
+            if (status === "idle") {
+              if (isStoppingRef.current) {
+                markMessageStopped(targetSessionId, currentAIMessageIdRef.current);
+              }
+              setCurrentAIMessageId(null);
+            }
           }
           break;
 
         case "tool_call":
           {
+            const messageId = currentAIMessageIdRef.current;
+            if (!messageId) {
+              break;
+            }
+
+            setToolCallsCollapsed(false);
+            resetToolCollapseTimer();
             const toolCallId = `tool-${Date.now()}`;
             setSessions((prevSessions) =>
               prevSessions.map((s) => {
@@ -212,9 +336,11 @@ export function AIChat() {
                       ...(s.toolCalls || []),
                       {
                         id: toolCallId,
+                        messageId,
                         toolName: event.data.toolName as string,
                         status: "calling",
                         timestamp: new Date().toISOString(),
+                        collapsed: false,
                       },
                     ],
                   };
@@ -226,17 +352,28 @@ export function AIChat() {
           break;
 
         case "tool_result":
+          setToolCallsCollapsed(false);
+          resetToolCollapseTimer();
           setSessions((prevSessions) =>
             prevSessions.map((s) => {
               if (s.id === targetSessionId) {
                 return {
                   ...s,
-                  toolCalls: (s.toolCalls || []).map((tc) => {
-                    if (tc.toolName === event.data.toolName && tc.status === "calling") {
+                  toolCalls: (s.toolCalls || []).map((tc, index, toolCalls) => {
+                    const isLatestPending =
+                      tc.toolName === event.data.toolName &&
+                      tc.status === "calling" &&
+                      index === toolCalls.map((item) => item.toolName === event.data.toolName && item.status === "calling").lastIndexOf(true);
+
+                    if (isLatestPending) {
                       return {
                         ...tc,
                         status: "completed",
-                        result: event.data.result as string,
+                        result:
+                          typeof event.data.result === "string"
+                            ? (event.data.result as string)
+                            : JSON.stringify(event.data.output ?? event.data.result ?? {}, null, 2),
+                        collapsed: false,
                       };
                     }
                     return tc;
@@ -255,14 +392,14 @@ export function AIChat() {
         case "message_completed":
           {
             const completedMessage = event.data.message as any;
-            if (completedMessage?.id) {
+            if (completedMessage?.id && !isStoppingRef.current) {
               setSessions((prevSessions) =>
                 prevSessions.map((s) => {
                   if (s.id === targetSessionId) {
                     return {
                       ...s,
                       messages: (s.messages || []).map((m) =>
-                        m.id === completedMessage.id
+                        m.id === completedMessage.id && !m.stoppedAt
                           ? { ...m, content: completedMessage.content || m.content }
                           : m
                       ),
@@ -314,6 +451,7 @@ export function AIChat() {
 
         case "context_compaction":
           {
+            appendCompactionDivider(targetSessionId);
             message.warning("上下文已压缩，继续对话可能影响质量");
           }
           break;
@@ -328,7 +466,7 @@ export function AIChat() {
 
     eventSourceRef.current = unsubscribe;
     return unsubscribe;
-  }, []);
+  }, [appendCompactionDivider, markMessageStopped, resetToolCollapseTimer]);
 
   const loadSessionMessages = useCallback(async (sessionId: string) => {
     try {
@@ -476,7 +614,7 @@ export function AIChat() {
   }, [activeSessionId, models, persistSessionModel, updateSessionModelState]);
 
   const handleSend = async (value: string) => {
-    if (!value.trim() || isGenerating || !activeSessionId) return;
+    if (!value.trim() || isGenerating || !activeSessionId || isComposing) return;
 
     const content = value.trim();
     const optimisticUserMessageId = `msg-user-${Date.now()}`;
@@ -485,6 +623,7 @@ export function AIChat() {
 
     // 清除停止标志
     isStoppingRef.current = false;
+    setToolCallsCollapsed(true);
     
     setInputValue("");
     setIsGenerating(true);
@@ -559,6 +698,8 @@ export function AIChat() {
     try {
       // 设置停止标志
       isStoppingRef.current = true;
+      const stoppingMessageId = currentAIMessageIdRef.current;
+      markMessageStopped(activeSessionId, stoppingMessageId);
       
       // 调用后端停止接口
       await api.sessions.abort(activeSessionId);
@@ -568,16 +709,9 @@ export function AIChat() {
       setCurrentAIMessageId(null);
       
       message.info("已停止生成");
-      
-      // 延迟一段时间后清除停止标志，防止影响下一次对话
-      setTimeout(() => {
-        isStoppingRef.current = false;
-      }, 2000);
     } catch (error) {
       console.error("Failed to abort:", error);
-      message.error("停止失败");
-      // 出错时也要清除停止标志
-      isStoppingRef.current = false;
+      message.error("停止请求失败，当前回复已在前端停止显示");
     }
   };
 
@@ -589,6 +723,7 @@ export function AIChat() {
     try {
       setIsCompacting(true);
       await api.sessions.compose(activeSessionId);
+      appendCompactionDivider(activeSessionId);
       message.success("上下文已压缩");
     } catch (error) {
       console.error("Failed to compact session:", error);
@@ -596,6 +731,17 @@ export function AIChat() {
     } finally {
       setIsCompacting(false);
     }
+  };
+
+  const handleSenderKeyDown = (event: React.KeyboardEvent) => {
+    const nativeEvent = event.nativeEvent as KeyboardEvent & { isComposing?: boolean };
+    if (event.key === "Enter" && (nativeEvent.isComposing || isComposing)) {
+      event.preventDefault();
+      event.stopPropagation();
+      return false;
+    }
+
+    return undefined;
   };
 
   const handleSuggestionClick = (text: string) => {
@@ -667,6 +813,12 @@ export function AIChat() {
     }));
   const selectedModelValue =
     selectedProviderId && selectedModelId ? `${selectedProviderId}/${selectedModelId}` : undefined;
+  const visibleToolCallsByMessageId = new Map<string, ToolCallEvent[]>();
+
+  for (const toolCall of activeSession?.toolCalls || []) {
+    const existingToolCalls = visibleToolCallsByMessageId.get(toolCall.messageId) || [];
+    visibleToolCallsByMessageId.set(toolCall.messageId, [...existingToolCalls, toolCall]);
+  }
 
   const handleOpenPenpot = () => {
     if (!penpotWorkspaceUrl) {
@@ -743,8 +895,40 @@ export function AIChat() {
                 <>
                   <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
                     {messages.map((msg) => {
+                      if (msg.role === "system") {
+                        return (
+                          <div
+                            key={msg.id}
+                            style={{
+                              display: "flex",
+                              justifyContent: "center",
+                            }}
+                          >
+                            <div
+                              style={{
+                                maxWidth: "100%",
+                                padding: "8px 12px",
+                                borderRadius: 999,
+                                background: "#F5F5F5",
+                                color: "#8C8C8C",
+                                fontSize: 12,
+                                border: "1px solid #EAEAEA",
+                                textAlign: "center",
+                              }}
+                            >
+                              {msg.content}
+                            </div>
+                          </div>
+                        );
+                      }
+
                       const isAssistant = msg.role === "assistant";
                       const isStreaming = isGenerating && msg.id === currentAIMessageId;
+                      const messageToolCalls = visibleToolCallsByMessageId.get(msg.id) || [];
+                      const latestToolCall = messageToolCalls[messageToolCalls.length - 1];
+                      const collapsedToolCalls = latestToolCall ? [latestToolCall] : [];
+                      const renderedToolCalls = toolCallsCollapsed ? collapsedToolCalls : messageToolCalls;
+                      const hiddenToolCallsCount = Math.max(messageToolCalls.length - renderedToolCalls.length, 0);
 
                       return (
                         <div
@@ -776,83 +960,99 @@ export function AIChat() {
                             />
                             <div
                               style={{
-                                background: isAssistant ? "#fff" : "#1677ff",
-                                color: isAssistant ? "#1f1f1f" : "#fff",
-                                border: isAssistant ? "1px solid #E7E7E7" : "none",
-                                borderRadius: 16,
-                                padding: "10px 14px",
-                                boxShadow: isAssistant ? "0 4px 16px rgba(0,0,0,0.06)" : "none",
-                                whiteSpace: "pre-wrap",
-                                wordBreak: "break-word",
-                                lineHeight: 1.6,
-                                minWidth: isStreaming ? 80 : undefined,
+                                display: "flex",
+                                flexDirection: "column",
+                                gap: 6,
                               }}
                             >
                               <div
                                 style={{
-                                  fontSize: 12,
-                                  fontWeight: 600,
-                                  marginBottom: 4,
-                                  color: isAssistant ? "#1677ff" : "rgba(255,255,255,0.85)",
+                                  background: isAssistant ? "#fff" : "#1677ff",
+                                  color: isAssistant ? "#1f1f1f" : "#fff",
+                                  border: isAssistant ? "1px solid #E7E7E7" : "none",
+                                  borderRadius: 16,
+                                  padding: "10px 14px",
+                                  boxShadow: isAssistant ? "0 4px 16px rgba(0,0,0,0.06)" : "none",
+                                  whiteSpace: "pre-wrap",
+                                  wordBreak: "break-word",
+                                  lineHeight: 1.6,
+                                  minWidth: isStreaming ? 80 : undefined,
                                 }}
                               >
-                                {isAssistant ? "Agent" : "You"}
+                                <div
+                                  style={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: 8,
+                                    fontSize: 12,
+                                    fontWeight: 600,
+                                    marginBottom: 4,
+                                    color: isAssistant ? "#1677ff" : "rgba(255,255,255,0.85)",
+                                  }}
+                                >
+                                  <span>{isAssistant ? "Agent" : "You"}</span>
+                                  {msg.stoppedAt && (
+                                    <span style={{ color: "#FA8C16", fontWeight: 500 }}>(已停止)</span>
+                                  )}
+                                </div>
+                                <div>
+                                  {msg.content || (isStreaming ? "正在生成..." : "")}
+                                </div>
                               </div>
-                              <div>
-                                {msg.content || (isStreaming ? "正在生成..." : "")}
-                              </div>
+                              {isAssistant && renderedToolCalls.length > 0 && (
+                                <div
+                                  style={{
+                                    marginLeft: 4,
+                                    display: "flex",
+                                    flexDirection: "column",
+                                    gap: 4,
+                                    color: "#999999",
+                                    fontSize: 12,
+                                  }}
+                                >
+                                  {renderedToolCalls.map((toolCall) => (
+                                    <div
+                                      key={toolCall.id}
+                                      style={{
+                                        display: "flex",
+                                        alignItems: "center",
+                                        gap: 6,
+                                      }}
+                                    >
+                                      <ToolOutlined spin={toolCall.status === "calling"} />
+                                      <span>
+                                        {toolCall.status === "calling" ? "调用" : "已调用"}
+                                        {toolCall.toolName}
+                                      </span>
+                                    </div>
+                                  ))}
+                                  {(hiddenToolCallsCount > 0 || messageToolCalls.length > 1) && (
+                                    <Button
+                                      type="text"
+                                      size="small"
+                                      icon={toolCallsCollapsed ? <DownOutlined /> : <UpOutlined />}
+                                      onClick={() => setToolCallsCollapsed((prev) => !prev)}
+                                      style={{
+                                        alignSelf: "flex-start",
+                                        padding: 0,
+                                        height: "auto",
+                                        color: "#999999",
+                                        fontSize: 12,
+                                      }}
+                                    >
+                                      {toolCallsCollapsed
+                                        ? `展开 (+${hiddenToolCallsCount})`
+                                        : "收起"}
+                                    </Button>
+                                  )}
+                                </div>
+                              )}
                             </div>
                           </div>
                         </div>
                       );
                     })}
                   </div>
-                  
-                  {activeSession?.toolCalls && activeSession.toolCalls.length > 0 && (
-                    <div style={{ marginTop: "16px" }}>
-                      <Button
-                        type="text"
-                        size="small"
-                        icon={toolCallsCollapsed ? <DownOutlined /> : <UpOutlined />}
-                        onClick={() => setToolCallsCollapsed(!toolCallsCollapsed)}
-                        style={{ marginBottom: "8px" }}
-                      >
-                        {toolCallsCollapsed ? "展开" : "收起"} 工具调用 ({activeSession.toolCalls.length})
-                      </Button>
-                      
-                      {!toolCallsCollapsed && (
-                        <Collapse
-                          defaultActiveKey={activeSession.toolCalls.map((tc) => tc.id)}
-                          ghost
-                        >
-                          {activeSession.toolCalls.map((toolCall) => (
-                            <Panel
-                              key={toolCall.id}
-                              header={
-                                <Space>
-                                  {toolCall.status === "calling" ? (
-                                    <ToolOutlined spin style={{ color: "#1677ff" }} />
-                                  ) : (
-                                    <CheckCircleOutlined style={{ color: "#52c41a" }} />
-                                  )}
-                                  <Text strong>{toolCall.toolName}</Text>
-                                  <Tag color={toolCall.status === "calling" ? "blue" : "green"}>
-                                    {toolCall.status === "calling" ? "执行中" : "已完成"}
-                                  </Tag>
-                                </Space>
-                              }
-                            >
-                              {toolCall.result && (
-                                <Text type="secondary" style={{ fontSize: "13px" }}>
-                                  {toolCall.result}
-                                </Text>
-                              )}
-                            </Panel>
-                          ))}
-                        </Collapse>
-                      )}
-                    </div>
-                  )}
                 </>
               )}
             </div>
@@ -871,13 +1071,16 @@ export function AIChat() {
                 }}
               >
                  <div style={{ padding: 10, background: "#fff" }}>
-                   <Sender
-                     value={inputValue}
-                     onChange={setInputValue}
-                     onSubmit={handleSend}
-                     loading={isGenerating}
-                     placeholder="描述您想要的产品设计，AI 将为您生成原型图...（Enter 发送，Shift+Enter 换行）"
-                   />
+                    <Sender
+                      ref={senderRef}
+                      value={inputValue}
+                      onChange={setInputValue}
+                      onSubmit={handleSend}
+                      onCancel={handleStop}
+                      onKeyDown={handleSenderKeyDown}
+                      loading={isGenerating}
+                      placeholder="描述您想要的产品设计，AI 将为您生成原型图...（Enter 发送，Shift+Enter 换行）"
+                    />
                  </div>
                 <div
                   style={{
