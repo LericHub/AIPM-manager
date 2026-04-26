@@ -12,6 +12,7 @@ import {
   Button,
   message,
   Select,
+  Tag,
 } from "antd";
 import {
   ArrowLeftOutlined,
@@ -27,6 +28,7 @@ import {
   Sender,
   type SenderRef,
 } from "@ant-design/x";
+import type { TLStoreSnapshot } from "@tldraw/tldraw";
 import logo from "../../imports/logo.png";
 import {
   api,
@@ -38,6 +40,12 @@ import {
   type ModelProvider,
   type SessionModelResponse,
 } from "../api/client";
+import { WireframeEditor } from "../components/WireframeEditor";
+import {
+  buildWireframeAnalysisMessage,
+  buildWireframeGenerationMessage,
+  parseFirstJsonBlock,
+} from "../utils/wireframePrompts";
 
 const { Header } = Layout;
 const { Text } = Typography;
@@ -63,6 +71,14 @@ interface SessionWithMessages extends Session {
   messages?: ChatMessage[];
   toolCalls?: ToolCallEvent[];
 }
+
+type PreviewMode = "wireframe" | "penpot";
+
+type PendingCanvasAction = {
+  type: "generate";
+  sessionId: string;
+  aiMessageId: string;
+};
 
 function mergeMessages(existing: ChatMessage[] = [], incoming: ChatMessage[] = []) {
   const incomingIds = new Set(incoming.map((message) => message.id));
@@ -93,6 +109,20 @@ function sortSessionsByRecency(sessionList: Session[]) {
     }
 
     return new Date(right.createdAt).getTime() - new Date(left.createdAt).getTime();
+  });
+}
+
+function hasWireframeShapes(snapshot: TLStoreSnapshot | null) {
+  if (!snapshot || !snapshot.store) {
+    return false;
+  }
+
+  return Object.values(snapshot.store).some((record) => {
+    if (!record || typeof record !== "object") {
+      return false;
+    }
+
+    return (record as { typeName?: string }).typeName === "shape";
   });
 }
 
@@ -150,6 +180,8 @@ export function AIChat() {
   const [currentAIMessageId, setCurrentAIMessageId] = useState<string | null>(null);
   const [toolCallsCollapsed, setToolCallsCollapsed] = useState(true);
   const [penpotWorkspaceUrl, setPenpotWorkspaceUrl] = useState<string | null>(null);
+  const [previewMode, setPreviewMode] = useState<PreviewMode>("wireframe");
+  const [wireframeSnapshot, setWireframeSnapshot] = useState<TLStoreSnapshot | null>(null);
   const [models, setModels] = useState<ModelsResponse | null>(null);
   const [selectedProviderId, setSelectedProviderId] = useState<string | null>(null);
   const [selectedModelId, setSelectedModelId] = useState<string | null>(null);
@@ -162,6 +194,8 @@ export function AIChat() {
   const eventSourceRef = useRef<(() => void) | null>(null);
   const senderRef = useRef<SenderRef | null>(null);
   const currentAIMessageIdRef = useRef<string | null>(null);
+  const sessionsRef = useRef<SessionWithMessages[]>([]);
+  const pendingCanvasActionRef = useRef<PendingCanvasAction | null>(null);
   const messageListRef = useRef<HTMLDivElement | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const [pendingBottomAnchor, setPendingBottomAnchor] = useState<{
@@ -174,6 +208,10 @@ export function AIChat() {
   useEffect(() => {
     currentAIMessageIdRef.current = currentAIMessageId;
   }, [currentAIMessageId]);
+
+  useEffect(() => {
+    sessionsRef.current = sessions;
+  }, [sessions]);
 
   const scrollToBottom = useCallback((behavior: ScrollBehavior = "smooth") => {
     requestAnimationFrame(() => {
@@ -249,6 +287,37 @@ export function AIChat() {
       }),
     );
   }, []);
+
+  const getMessageContent = useCallback((sessionId: string, messageId: string) => {
+    const session = sessionsRef.current.find((item) => item.id === sessionId);
+    const chatMessage = session?.messages?.find((item) => item.id === messageId);
+    return chatMessage?.content?.trim() || "";
+  }, []);
+
+  const completePendingCanvasAction = useCallback((sessionId: string) => {
+    const pendingAction = pendingCanvasActionRef.current;
+    if (!pendingAction || pendingAction.sessionId !== sessionId) {
+      return;
+    }
+
+    pendingCanvasActionRef.current = null;
+
+    const assistantContent = getMessageContent(sessionId, pendingAction.aiMessageId);
+    if (!assistantContent) {
+      message.error("AI 未返回线框图 JSON");
+      return;
+    }
+
+    try {
+      const parsedSnapshot = parseFirstJsonBlock(assistantContent) as TLStoreSnapshot;
+      setWireframeSnapshot(parsedSnapshot);
+      setPreviewMode("wireframe");
+      message.success("线框图已生成到右侧画布");
+    } catch (error) {
+      console.error("Failed to parse wireframe snapshot:", error);
+      message.error("线框图 JSON 解析失败，请重试");
+    }
+  }, [getMessageContent]);
 
   useEffect(() => {
     isStoppingRef.current = false;
@@ -333,6 +402,9 @@ export function AIChat() {
             if (status === "idle") {
               if (isStoppingRef.current) {
                 markMessageStopped(targetSessionId, currentAIMessageIdRef.current);
+                pendingCanvasActionRef.current = null;
+              } else {
+                completePendingCanvasAction(targetSessionId);
               }
               setCurrentAIMessageId(null);
             }
@@ -487,7 +559,7 @@ export function AIChat() {
 
     eventSourceRef.current = unsubscribe;
     return unsubscribe;
-  }, [appendCompactionDivider, markMessageStopped, requestBottomAnchor]);
+  }, [appendCompactionDivider, completePendingCanvasAction, markMessageStopped, requestBottomAnchor]);
 
   const loadSessionMessages = useCallback(async (sessionId: string) => {
     try {
@@ -553,6 +625,7 @@ export function AIChat() {
 
         setProject(projectData);
         setPenpotWorkspaceUrl(penpotUrl);
+        setPreviewMode(penpotUrl ? "penpot" : "wireframe");
         setModels(modelsData);
 
         const sortedSessions = sortSessionsByRecency(sessionsData);
@@ -634,34 +707,45 @@ export function AIChat() {
     loadActiveSessionModel();
   }, [activeSessionId, models, persistSessionModel, updateSessionModelState]);
 
-  const handleSend = async (value: string) => {
-    if (!value.trim() || isGenerating || !activeSessionId || isComposingRef.current || isComposing) return;
+  const sendSessionMessage = useCallback(async (
+    content: string,
+    options?: {
+      clearInput?: boolean;
+      optimisticUserMessageId?: string;
+      optimisticAIMessageId?: string;
+    },
+  ) => {
+    if (!content.trim() || isGenerating || !activeSessionId || isComposingRef.current || isComposing) {
+      throw new Error("消息当前无法发送");
+    }
 
-    const content = value.trim();
-    const optimisticUserMessageId = `msg-user-${Date.now()}`;
-    const optimisticAIMessageId = `msg-ai-${Date.now()}`;
+    const normalizedContent = content.trim();
+    const optimisticUserMessageId = options?.optimisticUserMessageId ?? `msg-user-${Date.now()}`;
+    const optimisticAIMessageId = options?.optimisticAIMessageId ?? `msg-ai-${Date.now()}`;
     const optimisticTimestamp = new Date().toISOString();
 
-    // 清除停止标志
     isStoppingRef.current = false;
     setToolCallsCollapsed(true);
-    
-    setInputValue("");
+
+    if (options?.clearInput) {
+      setInputValue("");
+    }
+
     setIsGenerating(true);
     setCurrentAIMessageId(optimisticAIMessageId);
 
     setSessions((prev) =>
-      prev.map((s) =>
-        s.id === activeSessionId
+      prev.map((session) =>
+        session.id === activeSessionId
           ? {
-              ...s,
+              ...session,
               messages: [
-                ...(s.messages || []),
+                ...(session.messages || []),
                 {
                   id: optimisticUserMessageId,
                   sessionId: activeSessionId,
                   role: "user",
-                  content,
+                  content: normalizedContent,
                   timestamp: optimisticTimestamp,
                 },
                 {
@@ -674,44 +758,55 @@ export function AIChat() {
               ],
               toolCalls: [],
             }
-          : s
-      )
+          : session,
+      ),
     );
     requestBottomAnchor("auto");
 
     try {
-      const userMessage = await api.sessions.sendMessage(activeSessionId, content);
+      const userMessage = await api.sessions.sendMessage(activeSessionId, normalizedContent);
       setSessions((prev) =>
-        prev.map((s) =>
-          s.id === activeSessionId
+        prev.map((session) =>
+          session.id === activeSessionId
             ? {
-                ...s,
-                messages: (s.messages || []).map((message) =>
-                  message.id === optimisticUserMessageId ? userMessage : message
+                ...session,
+                messages: (session.messages || []).map((messageItem) =>
+                  messageItem.id === optimisticUserMessageId ? userMessage : messageItem,
                 ),
               }
-            : s
-        )
+            : session,
+        ),
       );
+
+      return { optimisticAIMessageId };
     } catch (error) {
       console.error("Failed to send message:", error);
       message.error("发送消息失败");
       setIsGenerating(false);
       setCurrentAIMessageId(null);
       setSessions((prev) =>
-        prev.map((s) =>
-          s.id === activeSessionId
+        prev.map((session) =>
+          session.id === activeSessionId
             ? {
-                ...s,
-                messages: (s.messages || []).filter(
+                ...session,
+                messages: (session.messages || []).filter(
                   (messageItem) =>
-                    messageItem.id !== optimisticUserMessageId && messageItem.id !== optimisticAIMessageId
+                    messageItem.id !== optimisticUserMessageId && messageItem.id !== optimisticAIMessageId,
                 ),
               }
-            : s
-        )
+            : session,
+        ),
       );
+      throw error;
     }
+  }, [activeSessionId, isComposing, isGenerating, requestBottomAnchor]);
+
+  const handleSend = async (value: string) => {
+    if (!value.trim() || isGenerating || !activeSessionId || isComposingRef.current || isComposing) {
+      return;
+    }
+
+    await sendSessionMessage(value, { clearInput: true });
   };
 
   const handleStop = async () => {
@@ -752,6 +847,56 @@ export function AIChat() {
       message.error("压缩失败，请重试");
     } finally {
       setIsCompacting(false);
+    }
+  };
+
+  const handleGenerateWireframe = async () => {
+    if (!activeSessionId || isGenerating) {
+      return;
+    }
+
+    const latestUserMessage = [...messages].reverse().find((item) => item.role === "user");
+    if (!latestUserMessage?.content.trim()) {
+      message.warning("请先输入设计需求");
+      return;
+    }
+
+    const optimisticAIMessageId = `msg-ai-${Date.now()}`;
+    pendingCanvasActionRef.current = {
+      type: "generate",
+      sessionId: activeSessionId,
+      aiMessageId: optimisticAIMessageId,
+    };
+
+    try {
+      await sendSessionMessage(buildWireframeGenerationMessage(), {
+        optimisticUserMessageId: `msg-user-${Date.now()}`,
+        optimisticAIMessageId,
+      });
+      setPreviewMode("wireframe");
+    } catch (error) {
+      pendingCanvasActionRef.current = null;
+    }
+  };
+
+  const handleAnalyzeWireframe = async () => {
+    if (!activeSessionId || isGenerating) {
+      return;
+    }
+
+    if (!hasWireframeShapes(wireframeSnapshot)) {
+      message.warning("画布为空");
+      return;
+    }
+
+    try {
+      await sendSessionMessage(
+        buildWireframeAnalysisMessage(JSON.stringify(wireframeSnapshot)),
+        { optimisticUserMessageId: `msg-user-${Date.now()}`, optimisticAIMessageId: `msg-ai-${Date.now()}` },
+      );
+      setPreviewMode("wireframe");
+    } catch {
+      // sendSessionMessage already reports the error
     }
   };
 
@@ -1174,14 +1319,45 @@ export function AIChat() {
               borderBottom: "1px solid #E7E7E7",
               display: "flex",
               alignItems: "center",
+              justifyContent: "space-between",
               padding: "0 16px",
               flexShrink: 0,
-            }}>
-              <Space direction="vertical" size={0}>
-                <Text strong>Penpot 预览区</Text>
-                <Text type="secondary" style={{ fontSize: 12 }}>
-                  {project.name}
-                </Text>
+             }}>
+              <Space align="center" size={12}>
+                <Space direction="vertical" size={0}>
+                  <Text strong>{previewMode === "wireframe" ? "Tldraw 线框图区" : "Penpot 预览区"}</Text>
+                  <Text type="secondary" style={{ fontSize: 12 }}>
+                    {project.name}
+                  </Text>
+                </Space>
+                {previewMode === "wireframe" && hasWireframeShapes(wireframeSnapshot) && (
+                  <Tag color="blue">可编辑</Tag>
+                )}
+              </Space>
+
+              <Space size={8}>
+                <Button
+                  type={previewMode === "wireframe" ? "primary" : "default"}
+                  onClick={() => setPreviewMode("wireframe")}
+                >
+                  tldraw
+                </Button>
+                <Button
+                  type={previewMode === "penpot" ? "primary" : "default"}
+                  onClick={() => setPreviewMode("penpot")}
+                >
+                  penpot
+                </Button>
+                {previewMode === "wireframe" && (
+                  <>
+                    <Button onClick={handleGenerateWireframe} disabled={!activeSessionId || isGenerating}>
+                      AI 生成
+                    </Button>
+                    <Button onClick={handleAnalyzeWireframe} disabled={!activeSessionId || isGenerating}>
+                      AI 读取
+                    </Button>
+                  </>
+                )}
               </Space>
             </div>
 
@@ -1202,7 +1378,15 @@ export function AIChat() {
                 background: "#fff",
                 border: "1px solid #E7E7E7",
               }}>
-                {penpotWorkspaceUrl ? (
+                {previewMode === "wireframe" ? (
+                    <WireframeEditor
+                      snapshot={wireframeSnapshot}
+                      onChange={setWireframeSnapshot}
+                      onLoadError={(error) => {
+                        message.error(error.message || "线框图加载失败");
+                      }}
+                    />
+                ) : penpotWorkspaceUrl ? (
                   <div
                     style={{
                       width: "100%",
