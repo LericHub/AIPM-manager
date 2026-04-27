@@ -7,6 +7,7 @@ interface SdkMessageInfo {
   id?: string;
   role?: string;
   sessionID?: string;
+  structured?: unknown;
   time?: {
     created?: number;
   };
@@ -402,6 +403,8 @@ class OpenCodeService {
         type: "message_delta",
         data: {
           delta: data?.delta || data?.properties?.delta || "",
+          messageId: data?.messageID || data?.properties?.messageID,
+          partId: data?.partID || data?.properties?.partID,
         },
       };
     }
@@ -459,10 +462,20 @@ class OpenCodeService {
     }
     // message.updated - full message object completed
     else if (eventType === "message.updated") {
+      const messageInfo = data?.properties?.info;
+      const content =
+        typeof data?.properties?.content === "string"
+          ? data.properties.content
+          : this.extractTextContent(data?.properties?.parts);
+
       sseEvent = {
         type: "message_completed",
         data: {
-          message: data?.properties?.info,
+          message: {
+            ...messageInfo,
+            ...(content ? { content } : {}),
+          },
+          ...(messageInfo?.structured !== undefined ? { structured: messageInfo.structured } : {}),
         },
       };
     }

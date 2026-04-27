@@ -18,6 +18,10 @@ export interface PenpotUrlResponse {
   url: string | null;
 }
 
+export interface ProjectWireframeResponse {
+  snapshot: string | null;
+}
+
 export interface Session {
   id: string;
   projectId: string;
@@ -57,8 +61,11 @@ export interface ChatMessage {
   content: string;
   timestamp: string;
   type?: "user" | "assistant" | "system";
-  systemType?: "context_compaction" | "stopped";
+  systemType?: "context_compaction" | "stopped" | "wireframe_result";
   stoppedAt?: string;
+  wireframeStatus?: "generating" | "success" | "error";
+  wireframeError?: string;
+  wireframeRawPayload?: string;
 }
 
 export type SSEEventType =
@@ -133,6 +140,13 @@ export const api = {
       fetchAPI<Session>(`/projects/${projectId}/sessions`, {
         method: "POST",
         body: JSON.stringify({ name }),
+      }),
+    getWireframe: (projectId: string) =>
+      fetchAPI<ProjectWireframeResponse>(`/projects/${projectId}/wireframe`),
+    updateWireframe: (projectId: string, snapshot: string | null) =>
+      fetchAPI<{ success: boolean }>(`/projects/${projectId}/wireframe`, {
+        method: "PUT",
+        body: JSON.stringify({ snapshot }),
       }),
     getPenpotUrl: (projectId: string) =>
       fetchAPI<PenpotUrlResponse>(`/projects/${projectId}/penpot-url`),
