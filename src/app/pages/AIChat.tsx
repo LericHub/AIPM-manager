@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import ReactMarkdown from "react-markdown";
 import { useParams, useNavigate } from "react-router";
 import {
   Layout,
@@ -138,6 +139,49 @@ function getFileCardSummary(content: string) {
 function mergeMessages(existing: ChatMessage[] = [], incoming: ChatMessage[] = []) {
   const incomingIds = new Set(incoming.map((message) => message.id));
   return [...incoming, ...existing.filter((message) => !incomingIds.has(message.id))];
+}
+
+type MessageRenderGroup =
+  | {
+      id: string;
+      type: "system";
+      message: ChatMessage;
+    }
+  | {
+      id: string;
+      type: "chat";
+      role: "user" | "assistant";
+      messages: ChatMessage[];
+    };
+
+function groupMessagesForRender(messages: ChatMessage[]) {
+  const groups: MessageRenderGroup[] = [];
+
+  for (const message of messages) {
+    if (message.role === "system") {
+      groups.push({
+        id: message.id,
+        type: "system",
+        message,
+      });
+      continue;
+    }
+
+    const lastGroup = groups[groups.length - 1];
+    if (lastGroup?.type === "chat" && lastGroup.role === message.role) {
+      lastGroup.messages.push(message);
+      continue;
+    }
+
+    groups.push({
+      id: message.id,
+      type: "chat",
+      role: message.role,
+      messages: [message],
+    });
+  }
+
+  return groups;
 }
 
 function createSystemMessage(
@@ -1368,6 +1412,7 @@ export function AIChat() {
 
   const messages = activeSession?.messages || [];
   const hasMessages = messages.length > 0;
+  const messageGroups = groupMessagesForRender(messages);
   const modelOptions = (models?.providers || [])
     .filter((provider) => Object.keys(provider.models).length > 0)
     .map((provider) => ({
@@ -1440,9 +1485,11 @@ export function AIChat() {
       </Header>
 
       <Splitter style={{ height: "calc(100vh - 52px)" }}>
-        <Splitter.Panel defaultSize="45%" min="35%">
+        <Splitter.Panel defaultSize={500} min={500} max={1000}>
           <div style={{
             height: "100%",
+            minWidth: 500,
+            maxWidth: 1000,
             background: "#fff",
             borderRight: "1px solid #E7E7E7",
             display: "flex",
@@ -1460,11 +1507,11 @@ export function AIChat() {
               ) : (
                 <>
                   <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-                    {messages.map((msg) => {
-                      if (msg.role === "system") {
+                    {messageGroups.map((group) => {
+                      if (group.type === "system") {
                         return (
                           <div
-                            key={msg.id}
+                            key={group.id}
                             style={{
                               display: "flex",
                               justifyContent: "center",
@@ -1482,81 +1529,32 @@ export function AIChat() {
                                 textAlign: "center",
                               }}
                             >
-                              {msg.content}
+                              {group.message.content}
                             </div>
                           </div>
                         );
                       }
 
-                      const isAssistant = msg.role === "assistant";
-                      const isFileCard = msg.systemType === "file_card" && msg.fileCard;
-                      const isStreaming = isGenerating && msg.id === currentAIMessageId;
-                      const isWireframeResult = msg.systemType === "wireframe_result";
-                      const shouldShowWireframeStatusCard =
-                        isWireframeResult && msg.wireframeStatus && msg.wireframeStatus !== "generating";
-                      const messageToolCalls = visibleToolCallsByMessageId.get(msg.id) || [];
-                      const latestToolCall = messageToolCalls[messageToolCalls.length - 1];
-                      const collapsedToolCalls = latestToolCall ? [latestToolCall] : [];
-                      const renderedToolCalls = toolCallsCollapsed ? collapsedToolCalls : messageToolCalls;
-                      const hiddenToolCallsCount = Math.max(messageToolCalls.length - renderedToolCalls.length, 0);
-                      const wireframeStatus = msg.wireframeStatus || (isStreaming ? "generating" : undefined);
-
-                      if (isFileCard && msg.fileCard) {
-                        return (
-                          <div
-                            key={msg.id}
-                            style={{
-                              display: "flex",
-                              justifyContent: "flex-start",
-                            }}
-                          >
-                            <div
-                              style={{
-                                maxWidth: "82%",
-                                display: "flex",
-                                flexDirection: "row",
-                                alignItems: "flex-start",
-                                gap: "10px",
-                              }}
-                            >
-                              <Avatar
-                                size={32}
-                                icon={<SparklesOutlined />}
-                                style={{
-                                  flexShrink: 0,
-                                  background: "linear-gradient(135deg, #1677ff, #00A3FF)",
-                                  color: "#fff",
-                                }}
-                              />
-                              <ChatFileCard
-                                fileName={msg.fileCard.fileName}
-                                summary={msg.fileCard.summary}
-                                onClick={() => {
-                                  setCurrentPrdFile(msg.fileCard?.filePath ?? null);
-                                  setPreviewMode("prd");
-                                }}
-                              />
-                            </div>
-                          </div>
-                        );
-                      }
+                      const isAssistant = group.role === "assistant";
+                      const hasStoppedMessage = group.messages.some((msg) => Boolean(msg.stoppedAt));
 
                       return (
                         <div
-                          key={msg.id}
+                          key={group.id}
                           style={{
                             display: "flex",
                             justifyContent: isAssistant ? "flex-start" : "flex-end",
                           }}
                         >
-                           <div
-                             style={{
-                               maxWidth: "82%",
-                               display: "flex",
-                               flexDirection: "row",
-                               alignItems: "flex-start",
-                               gap: "10px",
-                             }}
+                          <div
+                            style={{
+                              width: isAssistant ? "100%" : undefined,
+                              maxWidth: isAssistant ? "100%" : "82%",
+                              display: "flex",
+                              flexDirection: "row",
+                              alignItems: "flex-start",
+                              gap: "10px",
+                            }}
                           >
                             <Avatar
                               size={32}
@@ -1569,130 +1567,203 @@ export function AIChat() {
                                 color: isAssistant ? "#fff" : "#444",
                               }}
                             />
+
                             <div
                               style={{
                                 display: "flex",
                                 flexDirection: "column",
-                                gap: 6,
+                                gap: 8,
+                                flex: isAssistant ? 1 : undefined,
+                                minWidth: 0,
                               }}
                             >
                               <div
                                 style={{
-                                  background: isAssistant ? "#fff" : "#1677ff",
-                                  color: isAssistant ? "#1f1f1f" : "#fff",
-                                  border: isAssistant ? "1px solid #E7E7E7" : "none",
-                                  borderRadius: 16,
-                                  padding: "10px 14px",
-                                  boxShadow: isAssistant ? "0 4px 16px rgba(0,0,0,0.06)" : "none",
-                                  whiteSpace: "pre-wrap",
-                                  wordBreak: "break-word",
-                                  lineHeight: 1.6,
-                                  minWidth: isStreaming ? 80 : undefined,
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: 8,
+                                  fontSize: 12,
+                                  fontWeight: 600,
+                                  marginBottom: 4,
+                                  color: isAssistant ? "#1677ff" : "rgba(255,255,255,0.85)",
                                 }}
                               >
-                                <div
-                                  style={{
-                                    display: "flex",
-                                    alignItems: "center",
-                                    gap: 8,
-                                    fontSize: 12,
-                                    fontWeight: 600,
-                                    marginBottom: 4,
-                                    color: isAssistant ? "#1677ff" : "rgba(255,255,255,0.85)",
-                                  }}
-                                >
-                                  <span>{isAssistant ? "Agent" : "You"}</span>
-                                  {msg.stoppedAt && (
-                                    <span style={{ color: "#FA8C16", fontWeight: 500 }}>(已停止)</span>
-                                  )}
-                                </div>
-                                {shouldShowWireframeStatusCard ? (
+                                <span>{isAssistant ? "Agent" : "You"}</span>
+                                {hasStoppedMessage && (
+                                  <span style={{ color: "#FA8C16", fontWeight: 500 }}>(已停止)</span>
+                                )}
+                              </div>
+
+                              {group.messages.map((msg) => {
+                                const isFileCard = msg.systemType === "file_card" && msg.fileCard;
+                                const isStreaming = isGenerating && msg.id === currentAIMessageId;
+                                const isWireframeResult = msg.systemType === "wireframe_result";
+                                const shouldShowWireframeStatusCard =
+                                  isWireframeResult && msg.wireframeStatus && msg.wireframeStatus !== "generating";
+                                const messageToolCalls = visibleToolCallsByMessageId.get(msg.id) || [];
+                                const latestToolCall = messageToolCalls[messageToolCalls.length - 1];
+                                const collapsedToolCalls = latestToolCall ? [latestToolCall] : [];
+                                const renderedToolCalls = toolCallsCollapsed ? collapsedToolCalls : messageToolCalls;
+                                const hiddenToolCallsCount = Math.max(messageToolCalls.length - renderedToolCalls.length, 0);
+                                const wireframeStatus = msg.wireframeStatus || (isStreaming ? "generating" : undefined);
+
+                                return (
                                   <div
+                                    key={msg.id}
                                     style={{
                                       display: "flex",
                                       flexDirection: "column",
-                                      gap: 8,
-                                      minWidth: 220,
+                                      gap: 6,
                                     }}
                                   >
-                                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                                      {wireframeStatus === "success" ? (
-                                        <CheckCircleFilled style={{ color: "#52C41A", fontSize: 16 }} />
-                                      ) : wireframeStatus === "error" ? (
-                                        <CloseCircleFilled style={{ color: "#FF4D4F", fontSize: 16 }} />
-                                      ) : (
-                                        <LoadingOutlined style={{ color: "#1677ff", fontSize: 16 }} />
-                                      )}
-                                      <span style={{ fontWeight: 600 }}>
-                                        {wireframeStatus === "success"
-                                          ? "已生成线框图"
-                                          : wireframeStatus === "error"
-                                            ? "线框图生成失败"
-                                            : "正在生成线框图..."}
-                                      </span>
-                                    </div>
-                                    <div style={{ color: "#595959", fontSize: 13 }}>
-                                      {wireframeStatus === "success"
-                                        ? "已同步到右侧画布"
-                                        : wireframeStatus === "error"
-                                          ? (msg.wireframeError || "线框图 JSON 解析失败，请重试")
-                                          : "正在等待最终响应，请稍候"}
-                                    </div>
+                                    {isFileCard && msg.fileCard ? (
+                                      <ChatFileCard
+                                        fileName={msg.fileCard.fileName}
+                                        summary={msg.fileCard.summary}
+                                        onClick={() => {
+                                          setCurrentPrdFile(msg.fileCard?.filePath ?? null);
+                                          setPreviewMode("prd");
+                                        }}
+                                      />
+                                    ) : (
+                                      <div
+                                        style={{
+                                          background: isAssistant ? "transparent" : "#1677ff",
+                                          color: isAssistant ? "#1f1f1f" : "#fff",
+                                          borderRadius: isAssistant ? 0 : 16,
+                                          padding: isAssistant ? 0 : "10px 14px",
+                                          boxShadow: "none",
+                                          whiteSpace: "pre-wrap",
+                                          wordBreak: "break-word",
+                                          lineHeight: 1.6,
+                                          minWidth: isStreaming ? 80 : undefined,
+                                        }}
+                                      >
+                                        {shouldShowWireframeStatusCard ? (
+                                          <div
+                                            style={{
+                                              display: "flex",
+                                              flexDirection: "column",
+                                              gap: 8,
+                                              minWidth: 220,
+                                            }}
+                                          >
+                                            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                                              {wireframeStatus === "success" ? (
+                                                <CheckCircleFilled style={{ color: "#52C41A", fontSize: 16 }} />
+                                              ) : wireframeStatus === "error" ? (
+                                                <CloseCircleFilled style={{ color: "#FF4D4F", fontSize: 16 }} />
+                                              ) : (
+                                                <LoadingOutlined style={{ color: "#1677ff", fontSize: 16 }} />
+                                              )}
+                                              <span style={{ fontWeight: 600 }}>
+                                                {wireframeStatus === "success"
+                                                  ? "已生成线框图"
+                                                  : wireframeStatus === "error"
+                                                    ? "线框图生成失败"
+                                                    : "正在生成线框图..."}
+                                              </span>
+                                            </div>
+                                            <div style={{ color: "#595959", fontSize: 13 }}>
+                                              {wireframeStatus === "success"
+                                                ? "已同步到右侧画布"
+                                                : wireframeStatus === "error"
+                                                  ? (msg.wireframeError || "线框图 JSON 解析失败，请重试")
+                                                  : "正在等待最终响应，请稍候"}
+                                            </div>
+                                          </div>
+                                        ) : isAssistant ? (
+                                          <ReactMarkdown
+                                            components={{
+                                              p: ({ children }) => {
+                                                return <p style={{ margin: "0 0 8px 0", whiteSpace: "pre-wrap" }}>{children}</p>;
+                                              },
+                                              code: ({ children }) => {
+                                                return <code style={{ background: "#F5F5F5", padding: "2px 6px", borderRadius: 4, fontFamily: "monospace" }}>{children}</code>;
+                                              },
+                                              pre: ({ children }) => {
+                                                return <pre style={{ background: "#F5F5F5", padding: "12px", borderRadius: 8, overflow: "auto", margin: "8px 0" }}>{children}</pre>;
+                                              },
+                                              ul: ({ children }) => {
+                                                return <ul style={{ margin: "8px 0", paddingLeft: "20px" }}>{children}</ul>;
+                                              },
+                                              ol: ({ children }) => {
+                                                return <ol style={{ margin: "8px 0", paddingLeft: "20px" }}>{children}</ol>;
+                                              },
+                                              li: ({ children }) => {
+                                                return <li style={{ marginBottom: "4px" }}>{children}</li>;
+                                              },
+                                              h1: ({ children }) => {
+                                                return <h1 style={{ fontSize: "1.4em", margin: "16px 0 8px 0" }}>{children}</h1>;
+                                              },
+                                              h2: ({ children }) => {
+                                                return <h2 style={{ fontSize: "1.2em", margin: "14px 0 6px 0" }}>{children}</h2>;
+                                              },
+                                              h3: ({ children }) => {
+                                                return <h3 style={{ fontSize: "1.1em", margin: "12px 0 4px 0" }}>{children}</h3>;
+                                              },
+                                              blockquote: ({ children }) => {
+                                                return <blockquote style={{ borderLeft: "3px solid #1677ff", paddingLeft: "12px", margin: "8px 0", color: "#666" }}>{children}</blockquote>;
+                                              },
+                                            }}
+                                          >
+                                            {msg.content || (isStreaming ? "正在生成..." : "")}
+                                          </ReactMarkdown>
+                                        ) : (
+                                          <div>{msg.content || (isStreaming ? "正在生成..." : "")}</div>
+                                        )}
+                                      </div>
+                                    )}
+
+                                    {isAssistant && renderedToolCalls.length > 0 && (
+                                      <div
+                                        style={{
+                                          marginLeft: 4,
+                                          display: "flex",
+                                          flexDirection: "column",
+                                          gap: 4,
+                                          color: "#999999",
+                                          fontSize: 12,
+                                        }}
+                                      >
+                                        {renderedToolCalls.map((toolCall) => (
+                                          <div
+                                            key={toolCall.id}
+                                            style={{
+                                              display: "flex",
+                                              alignItems: "center",
+                                              gap: 6,
+                                            }}
+                                          >
+                                            <ToolOutlined spin={toolCall.status === "calling"} />
+                                            <span>
+                                              {toolCall.status === "calling" ? "调用" : "已调用"}
+                                              {toolCall.toolName}
+                                            </span>
+                                          </div>
+                                        ))}
+                                        {(hiddenToolCallsCount > 0 || messageToolCalls.length > 1) && (
+                                          <Button
+                                            type="text"
+                                            size="small"
+                                            icon={toolCallsCollapsed ? <DownOutlined /> : <UpOutlined />}
+                                            onClick={() => setToolCallsCollapsed((prev) => !prev)}
+                                            style={{
+                                              alignSelf: "flex-start",
+                                              padding: 0,
+                                              height: "auto",
+                                              color: "#999999",
+                                              fontSize: 12,
+                                            }}
+                                          >
+                                            {toolCallsCollapsed ? `展开 (+${hiddenToolCallsCount})` : "收起"}
+                                          </Button>
+                                        )}
+                                      </div>
+                                    )}
                                   </div>
-                                ) : (
-                                  <div>
-                                    {msg.content || (isStreaming ? "正在生成..." : "")}
-                                  </div>
-                                )}
-                              </div>
-                              {isAssistant && renderedToolCalls.length > 0 && (
-                                <div
-                                  style={{
-                                    marginLeft: 4,
-                                    display: "flex",
-                                    flexDirection: "column",
-                                    gap: 4,
-                                    color: "#999999",
-                                    fontSize: 12,
-                                  }}
-                                >
-                                  {renderedToolCalls.map((toolCall) => (
-                                    <div
-                                      key={toolCall.id}
-                                      style={{
-                                        display: "flex",
-                                        alignItems: "center",
-                                        gap: 6,
-                                      }}
-                                    >
-                                      <ToolOutlined spin={toolCall.status === "calling"} />
-                                      <span>
-                                        {toolCall.status === "calling" ? "调用" : "已调用"}
-                                        {toolCall.toolName}
-                                      </span>
-                                    </div>
-                                  ))}
-                                  {(hiddenToolCallsCount > 0 || messageToolCalls.length > 1) && (
-                                    <Button
-                                      type="text"
-                                      size="small"
-                                      icon={toolCallsCollapsed ? <DownOutlined /> : <UpOutlined />}
-                                      onClick={() => setToolCallsCollapsed((prev) => !prev)}
-                                      style={{
-                                        alignSelf: "flex-start",
-                                        padding: 0,
-                                        height: "auto",
-                                        color: "#999999",
-                                        fontSize: 12,
-                                      }}
-                                    >
-                                      {toolCallsCollapsed
-                                        ? `展开 (+${hiddenToolCallsCount})`
-                                        : "收起"}
-                                    </Button>
-                                  )}
-                                </div>
-                              )}
+                                );
+                              })}
                             </div>
                           </div>
                         </div>
@@ -1843,14 +1914,11 @@ export function AIChat() {
               display: "flex",
               alignItems: "flex-start",
               justifyContent: "center",
-              padding: "24px",
             }}>
               <div style={{
                 width: "100%",
                 height: "100%",
-                borderRadius: "10px",
                 overflow: "hidden",
-                boxShadow: "0 8px 40px rgba(0,0,0,0.15)",
                 background: "#fff",
                 border: "1px solid #E7E7E7",
               }}>

@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Button, Layout, Result, Space, Spin, Tag, Typography, message } from "antd";
-import { SaveOutlined } from "@ant-design/icons";
+import { Button, Layout, Result, Space, Spin, Splitter, Tag, Typography, message } from "antd";
+import { SaveOutlined, ReloadOutlined } from "@ant-design/icons";
 import { MarkdownEditor } from "@ant-design/md-editor";
 import { ApiError, api } from "../api/client";
 import { FileTree } from "./FileTree";
 
-const { Sider, Content } = Layout;
+const { Content } = Layout;
 const { Text } = Typography;
 
 type PRDPreviewProps = {
@@ -197,7 +197,7 @@ export function PRDPreview({ projectId, initialFile = null }: PRDPreviewProps) {
 
     if (fileType === ".md") {
       return (
-        <div style={{ height: "100%", overflow: "auto", padding: 16 }}>
+        <div style={{ height: "100%", overflow: "auto" }}>
           <MarkdownEditor
             key={currentFile}
             initValue={fileContent}
@@ -224,7 +224,7 @@ export function PRDPreview({ projectId, initialFile = null }: PRDPreviewProps) {
 
     if (fileType === ".json") {
       return (
-        <div style={{ height: "100%", overflow: "auto", padding: 16 }}>
+        <div style={{ height: "100%", overflow: "auto" }}>
           <pre
             style={{
               margin: 0,
@@ -256,24 +256,26 @@ export function PRDPreview({ projectId, initialFile = null }: PRDPreviewProps) {
 
   return (
     <Layout style={{ height: "100%", background: "#fff" }}>
-      <Sider width={320} theme="light" style={{ borderRight: "1px solid #F0F0F0", background: "#fff" }}>
-        <div style={{ height: "100%", display: "flex", flexDirection: "column" }}>
-          <div style={{ padding: "14px 16px", borderBottom: "1px solid #F0F0F0" }}>
-            <Text strong>项目文档</Text>
+      <Splitter>
+        <Splitter.Panel defaultSize={320} min={200} max={600}>
+          <div style={{ height: "100%", display: "flex", flexDirection: "column" }}>
+            <div style={{ padding: "14px 16px", borderBottom: "1px solid #F0F0F0", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+              <Text strong>项目文档</Text>
+              <Button type="text" size="small" icon={<ReloadOutlined />} onClick={() => setTreeRefreshKey((v) => v + 1)} />
+            </div>
+            <div style={{ flex: 1, minHeight: 0 }}>
+              <FileTree
+                projectId={projectId}
+                selectedFile={currentFile}
+                onSelectFile={handleSelectFile}
+                refreshKey={treeRefreshKey}
+                onDeletedFile={handleDeletedFile}
+              />
+            </div>
           </div>
-          <div style={{ flex: 1, minHeight: 0 }}>
-            <FileTree
-              projectId={projectId}
-              selectedFile={currentFile}
-              onSelectFile={handleSelectFile}
-              refreshKey={treeRefreshKey}
-              onDeletedFile={handleDeletedFile}
-            />
-          </div>
-        </div>
-      </Sider>
+        </Splitter.Panel>
 
-      <Content style={{ background: "#fff" }}>
+        <Splitter.Panel>
         <div style={{ height: "100%", display: "flex", flexDirection: "column" }}>
           <div
             style={{
@@ -310,7 +312,8 @@ export function PRDPreview({ projectId, initialFile = null }: PRDPreviewProps) {
 
           <div style={{ flex: 1, minHeight: 0, background: "#FAFAFA" }}>{renderPreview()}</div>
         </div>
-      </Content>
+      </Splitter.Panel>
+      </Splitter>
     </Layout>
   );
 }
