@@ -273,13 +273,7 @@ nvm use
 ### 安装依赖
 
 ```bash
-# 根目录安装前端依赖
 npm install
-
-# 后端目录安装后端依赖
-cd src/server
-npm install
-cd ..
 ```
 
 ### 启动服务
@@ -288,8 +282,7 @@ cd ..
 
 **终端 1 - 启动后端：**
 ```bash
-cd src/server
-npm run dev
+cd src/server && npm run dev
 ```
 
 后端将在 `http://localhost:3001` 启动
