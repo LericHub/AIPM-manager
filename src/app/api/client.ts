@@ -54,6 +54,13 @@ export interface SessionModelResponse {
   modelId: string | null;
 }
 
+export interface FileNode {
+  key: string;
+  title: string;
+  isLeaf: boolean;
+  children?: FileNode[];
+}
+
 export interface ChatMessage {
   id: string;
   sessionId: string;
@@ -61,11 +68,18 @@ export interface ChatMessage {
   content: string;
   timestamp: string;
   type?: "user" | "assistant" | "system";
-  systemType?: "context_compaction" | "stopped" | "wireframe_result";
+  systemType?: "context_compaction" | "stopped" | "wireframe_result" | "file_card";
   stoppedAt?: string;
   wireframeStatus?: "generating" | "success" | "error";
   wireframeError?: string;
   wireframeRawPayload?: string;
+  fileCard?: {
+    fileName: string;
+    filePath: string;
+    summary: string;
+    mime?: string;
+    url?: string;
+  };
 }
 
 export type SSEEventType =
@@ -89,6 +103,17 @@ export interface SSEEvent {
   data: Record<string, unknown>;
 }
 
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    public readonly code?: string,
+    public readonly statusCode?: number
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
 async function fetchAPI<T>(
   endpoint: string,
   options?: RequestInit
@@ -103,15 +128,19 @@ async function fetchAPI<T>(
 
   if (!response.ok) {
     let errorMessage = `API error: ${response.status} ${response.statusText}`;
+    let errorCode: string | undefined;
     try {
       const errorBody = await response.json();
       if (typeof errorBody?.error === "string") {
         errorMessage = errorBody.error;
       }
+      if (typeof errorBody?.code === "string") {
+        errorCode = errorBody.code;
+      }
     } catch {
       // Ignore JSON parse failures and keep the default message.
     }
-    throw new Error(errorMessage);
+    throw new ApiError(errorMessage, errorCode, response.status);
   }
 
   return response.json();
@@ -150,6 +179,30 @@ export const api = {
       }),
     getPenpotUrl: (projectId: string) =>
       fetchAPI<PenpotUrlResponse>(`/projects/${projectId}/penpot-url`),
+  },
+
+  files: {
+    getTree: (projectId: string) =>
+      fetchAPI<FileNode[]>(`/projects/${projectId}/files/tree`),
+    getContent: (projectId: string, filePath: string) =>
+      fetchAPI<{ content: string }>(
+        `/projects/${projectId}/files/content?path=${encodeURIComponent(filePath)}`
+      ),
+    saveContent: (projectId: string, filePath: string, content: string) =>
+      fetchAPI<{ success: boolean }>(`/projects/${projectId}/files/content`, {
+        method: "PUT",
+        body: JSON.stringify({ path: filePath, content }),
+      }),
+    delete: (projectId: string, filePath: string) =>
+      fetchAPI<{ success: boolean }>(
+        `/projects/${projectId}/files?path=${encodeURIComponent(filePath)}`,
+        { method: "DELETE" }
+      ),
+    download: (projectId: string, filePath: string) => {
+      window.open(
+        `${API_BASE}/projects/${projectId}/files/download?path=${encodeURIComponent(filePath)}`
+      );
+    },
   },
 
   sessions: {

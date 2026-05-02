@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import modelsRouter from "./routes/models.js";
+import filesRouter from "./routes/files.js";
 import projectsRouter from "./routes/projects.js";
 import sessionsRouter from "./routes/sessions.js";
 import { loggingMiddleware, errorLoggingMiddleware } from "./logger/middleware.js";
@@ -24,6 +25,7 @@ app.get("/", (_req, res) => {
 });
 
 app.use("/api/projects", projectsRouter);
+app.use("/api/projects/:projectId/files", filesRouter);
 app.use("/api/models", modelsRouter);
 app.use("/api/sessions", sessionsRouter);
 

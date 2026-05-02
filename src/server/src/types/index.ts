@@ -31,6 +31,13 @@ export interface ChatMessage {
   timestamp: string;
 }
 
+export interface FileNode {
+  key: string;
+  title: string;
+  isLeaf: boolean;
+  children?: FileNode[];
+}
+
 export type SSEEventType =
   | "message_delta"
   | "message_completed"

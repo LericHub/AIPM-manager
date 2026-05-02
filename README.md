@@ -278,16 +278,23 @@ npm install
 
 ### 启动服务
 
-需要两个终端窗口分别启动前后端：
+需要三个终端窗口分别启动三个服务：
 
-**终端 1 - 启动后端：**
+**终端 1 - 启动 OpenCode 服务器：**
+```bash
+opencode serve --port 4096
+```
+
+OpenCode 服务器将在 `http://localhost:4096` 启动
+
+**终端 2 - 启动后端：**
 ```bash
 cd src/server && npm run dev
 ```
 
 后端将在 `http://localhost:3001` 启动
 
-**终端 2 - 启动前端：**
+**终端 3 - 启动前端：**
 ```bash
 npm run dev
 ```

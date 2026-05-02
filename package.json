@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@ant-design/icons": "^6.1.1",
+    "@ant-design/md-editor": "^1.30.0",
     "@ant-design/x": "^2.5.0",
     "@popperjs/core": "2.11.8",
     "@tldraw/tldraw": "^4.5.10",

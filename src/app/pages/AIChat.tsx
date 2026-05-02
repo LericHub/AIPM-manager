@@ -35,6 +35,7 @@ import type { TLStoreSnapshot } from "@tldraw/tldraw";
 import logo from "../../imports/logo.png";
 import {
   api,
+  type FileNode,
   type Project as ApiProject,
   type Session,
   type ChatMessage,
@@ -43,13 +44,22 @@ import {
   type ModelProvider,
   type SessionModelResponse,
 } from "../api/client";
+import { ChatFileCard } from "../components/ChatFileCard";
+import { PRDPreview } from "../components/PRDPreview";
+import { PromptTemplateSelector } from "../components/PromptTemplateSelector";
 import { WireframeEditor } from "../components/WireframeEditor";
 import {
   buildWireframeAnalysisMessage,
-  buildWireframeGenerationMessage,
   normalizeWireframeSnapshot,
   parseFirstJsonBlock,
 } from "../utils/wireframePrompts";
+import {
+  buildPromptWithTemplate,
+  clearCurrentOperation,
+  getCurrentOperation,
+  startOperation,
+  type PromptType,
+} from "../utils/promptTemplates";
 
 const { Header } = Layout;
 const { Text } = Typography;
@@ -76,13 +86,54 @@ interface SessionWithMessages extends Session {
   toolCalls?: ToolCallEvent[];
 }
 
-type PreviewMode = "wireframe" | "penpot";
+type PreviewMode = "wireframe" | "penpot" | "prd";
 
 type PendingCanvasAction = {
   type: "generate";
   sessionId: string;
   aiMessageId: string;
 };
+
+type PromptOperationData = {
+  sessionId?: string;
+  aiMessageId?: string;
+};
+
+function flattenFileNodes(nodes: FileNode[]): FileNode[] {
+  return nodes.flatMap((node) => [node, ...(node.children ? flattenFileNodes(node.children) : [])]);
+}
+
+function isSupportedPrdFile(filename: string) {
+  return filename.endsWith(".md") || filename.endsWith(".html");
+}
+
+function getPreviewTitle(previewMode: PreviewMode) {
+  if (previewMode === "wireframe") {
+    return "Tldraw 线框图区";
+  }
+
+  if (previewMode === "prd") {
+    return "PRD 文档预览区";
+  }
+
+  return "Penpot 预览区";
+}
+
+function getFileCardSummary(content: string) {
+  const normalized = content
+    .replace(/```[\s\S]*?```/g, "")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .join(" ")
+    .trim();
+
+  if (!normalized) {
+    return "AI 已生成文档，点击查看完整内容。";
+  }
+
+  return normalized.length > 120 ? `${normalized.slice(0, 120).trim()}...` : normalized;
+}
 
 function mergeMessages(existing: ChatMessage[] = [], incoming: ChatMessage[] = []) {
   const incomingIds = new Set(incoming.map((message) => message.id));
@@ -185,6 +236,7 @@ export function AIChat() {
   const [toolCallsCollapsed, setToolCallsCollapsed] = useState(true);
   const [penpotWorkspaceUrl, setPenpotWorkspaceUrl] = useState<string | null>(null);
   const [previewMode, setPreviewMode] = useState<PreviewMode>("wireframe");
+  const [currentPrdFile, setCurrentPrdFile] = useState<string | null>(null);
   const [wireframeSnapshot, setWireframeSnapshot] = useState<TLStoreSnapshot | null>(null);
   const [models, setModels] = useState<ModelsResponse | null>(null);
   const [selectedProviderId, setSelectedProviderId] = useState<string | null>(null);
@@ -337,7 +389,7 @@ export function AIChat() {
     (
       sessionId: string,
       messageId: string,
-      updates: Partial<Pick<ChatMessage, "content" | "wireframeRawPayload">>,
+      updates: Partial<Pick<ChatMessage, "content" | "wireframeRawPayload" | "fileCard">>,
     ) => {
       setSessions((prevSessions) =>
         prevSessions.map((session) => {
@@ -414,6 +466,128 @@ export function AIChat() {
       message.error(normalizedError.message || "线框图 JSON 解析失败，请重试");
     }
   }, [getMessageContent, updateWireframeMessageState, wireframeSnapshot]);
+
+  const appendFileCardMessage = useCallback(
+    (
+      sessionId: string,
+      fileCard: NonNullable<ChatMessage["fileCard"]>,
+      summarySource: string,
+    ) => {
+      setSessions((prevSessions) =>
+        prevSessions.map((session) => {
+          if (session.id !== sessionId) {
+            return session;
+          }
+
+          const duplicateExists = (session.messages || []).some(
+            (messageItem) =>
+              messageItem.systemType === "file_card"
+              && messageItem.fileCard?.filePath === fileCard.filePath,
+          );
+
+          if (duplicateExists) {
+            return session;
+          }
+
+          const fileCardMessage: ChatMessage = {
+            id: `file-card-${Date.now()}-${fileCard.filePath}`,
+            sessionId,
+            role: "assistant",
+            type: "assistant",
+            systemType: "file_card",
+            content: summarySource,
+            timestamp: new Date().toISOString(),
+            fileCard,
+          };
+
+          return {
+            ...session,
+            messages: [...(session.messages || []), fileCardMessage],
+          };
+        }),
+      );
+    },
+    [],
+  );
+
+  const resolveProjectFilePath = useCallback(
+    async (targetProjectId: string, filename: string) => {
+      if (!isSupportedPrdFile(filename)) {
+        return null;
+      }
+
+      const tree = await api.files.getTree(targetProjectId);
+      const allNodes = flattenFileNodes(tree);
+      const directMatch = allNodes.find((node) => node.isLeaf && node.key === filename);
+      if (directMatch) {
+        return directMatch.key;
+      }
+
+      const basenameMatch = allNodes.find((node) => {
+        if (!node.isLeaf) {
+          return false;
+        }
+
+        const segments = node.key.split("/");
+        return segments[segments.length - 1] === filename;
+      });
+
+      return basenameMatch?.key ?? null;
+    },
+    [],
+  );
+
+  const handleFileChangeEvent = useCallback(
+    async (sessionId: string, eventData: Record<string, unknown>) => {
+      const filename = typeof eventData.filename === "string" ? eventData.filename : null;
+      const mime = typeof eventData.mime === "string" ? eventData.mime : undefined;
+      const url = typeof eventData.url === "string" ? eventData.url : undefined;
+
+      if (!filename || !isSupportedPrdFile(filename) || !projectId) {
+        return;
+      }
+
+      try {
+        const filePath = await resolveProjectFilePath(projectId, filename);
+        if (!filePath) {
+          if (getCurrentOperation()?.type === "prd_generation") {
+            message.warning(`已检测到文件 ${filename}，但暂时无法在项目文档树中定位它。`);
+          }
+          return;
+        }
+
+        const currentOperation = getCurrentOperation();
+        const operationData = currentOperation?.data as PromptOperationData | undefined;
+        const summarySource =
+          currentOperation?.type === "prd_generation"
+          && operationData?.sessionId === sessionId
+          && operationData.aiMessageId
+            ? getMessageContent(sessionId, operationData.aiMessageId)
+            : "";
+        const summary = getFileCardSummary(summarySource);
+
+        appendFileCardMessage(sessionId, {
+          fileName: filename,
+          filePath,
+          summary,
+          ...(mime ? { mime } : {}),
+          ...(url ? { url } : {}),
+        }, summarySource || summary);
+
+        if (currentOperation?.type === "prd_generation" && operationData?.sessionId === sessionId) {
+          setCurrentPrdFile(filePath);
+          setPreviewMode("prd");
+          clearCurrentOperation();
+        }
+      } catch (error) {
+        console.error("Failed to resolve file change event:", error);
+        if (getCurrentOperation()?.type === "prd_generation") {
+          message.error("已生成文件事件，但解析预览目标失败，请稍后在 PRD 文档标签中手动查找。");
+        }
+      }
+    },
+    [appendFileCardMessage, getMessageContent, projectId, resolveProjectFilePath],
+  );
 
   useEffect(() => {
     isStoppingRef.current = false;
@@ -641,6 +815,7 @@ export function AIChat() {
         case "file_change":
           {
             console.log("[Frontend] File changed:", event.data.filename, event.data.mime);
+            void handleFileChangeEvent(targetSessionId, event.data);
           }
           break;
 
@@ -673,7 +848,7 @@ export function AIChat() {
 
     eventSourceRef.current = unsubscribe;
     return unsubscribe;
-  }, [appendCompactionDivider, completePendingCanvasAction, getMessageContent, markMessageStopped, requestBottomAnchor, updateAssistantMessage]);
+  }, [appendCompactionDivider, completePendingCanvasAction, getMessageContent, handleFileChangeEvent, markMessageStopped, requestBottomAnchor, updateAssistantMessage]);
 
   const loadSessionMessages = useCallback(async (sessionId: string) => {
     try {
@@ -929,13 +1104,26 @@ export function AIChat() {
     }
   }, [activeSessionId, isComposing, isGenerating, requestBottomAnchor]);
 
-  const handleSend = async (value: string) => {
+  const handleSend = useCallback(async (value: string) => {
     if (!value.trim() || isGenerating || !activeSessionId || isComposingRef.current || isComposing) {
       return;
     }
 
     const optimisticAIMessageId = `msg-ai-${Date.now()}`;
-    const shouldHandleWireframeResult = shouldSetPendingCanvasActionRef.current;
+    const currentOperation = getCurrentOperation();
+    const shouldHandleWireframeResult =
+      shouldSetPendingCanvasActionRef.current || currentOperation?.type === "wireframe_generation";
+    const shouldPersistPromptOperation = currentOperation?.type === "prd_generation";
+
+    if (currentOperation) {
+      startOperation(currentOperation.type, {
+        ...(typeof currentOperation.data === "object" && currentOperation.data !== null
+          ? (currentOperation.data as Record<string, unknown>)
+          : {}),
+        sessionId: activeSessionId,
+        aiMessageId: optimisticAIMessageId,
+      });
+    }
     
     // 检查是否需要设置 pendingCanvasAction（用于线框图解析）
     if (shouldHandleWireframeResult) {
@@ -946,6 +1134,9 @@ export function AIChat() {
       };
       shouldSetPendingCanvasActionRef.current = false;
       setPreviewMode("wireframe");
+      if (!shouldPersistPromptOperation) {
+        clearCurrentOperation();
+      }
     }
 
     try {
@@ -958,8 +1149,56 @@ export function AIChat() {
       if (shouldHandleWireframeResult) {
         pendingCanvasActionRef.current = null;
       }
+      clearCurrentOperation();
+      throw error;
     }
-  };
+  }, [activeSessionId, clearCurrentOperation, getCurrentOperation, isComposing, isGenerating, sendSessionMessage, setPreviewMode, startOperation]);
+
+  const handleTemplateSelect = useCallback(
+    async (templateId: PromptType) => {
+      if (!activeSessionId || isGenerating) {
+        return;
+      }
+
+      if (templateId === "wireframe_analysis") {
+        if (!hasWireframeShapes(wireframeSnapshot)) {
+          message.warning("画布为空");
+          return;
+        }
+
+        startOperation(templateId);
+        try {
+          await sendSessionMessage(buildWireframeAnalysisMessage(JSON.stringify(wireframeSnapshot)), {
+            optimisticUserMessageId: `msg-user-${Date.now()}`,
+            optimisticAIMessageId: `msg-ai-${Date.now()}`,
+          });
+          setPreviewMode("wireframe");
+        } catch {
+          // sendSessionMessage already reports the error
+        } finally {
+          clearCurrentOperation();
+        }
+        return;
+      }
+
+      const requiresUserInput = templateId === "prd_generation";
+      const trimmedInput = inputValue.trim();
+      if (requiresUserInput && !trimmedInput) {
+        message.warning("请先输入需求描述");
+        senderRef.current?.inputElement?.focus();
+        return;
+      }
+
+      startOperation(templateId);
+
+      try {
+        await handleSend(buildPromptWithTemplate(templateId, inputValue));
+      } catch {
+        clearCurrentOperation();
+      }
+    },
+    [activeSessionId, clearCurrentOperation, handleSend, inputValue, isGenerating, sendSessionMessage, startOperation, wireframeSnapshot],
+  );
 
   const handleStop = async () => {
     if (!activeSessionId || !isGenerating) return;
@@ -1003,41 +1242,11 @@ export function AIChat() {
   };
 
   const handleGenerateWireframe = async () => {
-    const currentInput = inputValue.trim();
-    const defaultPrompt = buildWireframeGenerationMessage();
-    
-    // 将默认提示词注入到当前输入的最前面
-    const newInput = `${defaultPrompt}\n\n${currentInput}`.trim();
-    setInputValue(newInput);
-    
-    // 设置标志，表示下一条发送的消息应该触发线框图解析
-    shouldSetPendingCanvasActionRef.current = true;
-    
-    // 聚焦到输入框
-    senderRef.current?.inputElement?.focus();
-    
-    message.success("已添加 AI 生成提示词模板，请确认后按 Enter 发送");
+    await handleTemplateSelect("wireframe_generation");
   };
 
   const handleAnalyzeWireframe = async () => {
-    if (!activeSessionId || isGenerating) {
-      return;
-    }
-
-    if (!hasWireframeShapes(wireframeSnapshot)) {
-      message.warning("画布为空");
-      return;
-    }
-
-    try {
-      await sendSessionMessage(
-        buildWireframeAnalysisMessage(JSON.stringify(wireframeSnapshot)),
-        { optimisticUserMessageId: `msg-user-${Date.now()}`, optimisticAIMessageId: `msg-ai-${Date.now()}` },
-      );
-      setPreviewMode("wireframe");
-    } catch {
-      // sendSessionMessage already reports the error
-    }
+    await handleTemplateSelect("wireframe_analysis");
   };
 
   const handleSenderKeyDown = (event: React.KeyboardEvent) => {
@@ -1280,6 +1489,7 @@ export function AIChat() {
                       }
 
                       const isAssistant = msg.role === "assistant";
+                      const isFileCard = msg.systemType === "file_card" && msg.fileCard;
                       const isStreaming = isGenerating && msg.id === currentAIMessageId;
                       const isWireframeResult = msg.systemType === "wireframe_result";
                       const shouldShowWireframeStatusCard =
@@ -1290,6 +1500,46 @@ export function AIChat() {
                       const renderedToolCalls = toolCallsCollapsed ? collapsedToolCalls : messageToolCalls;
                       const hiddenToolCallsCount = Math.max(messageToolCalls.length - renderedToolCalls.length, 0);
                       const wireframeStatus = msg.wireframeStatus || (isStreaming ? "generating" : undefined);
+
+                      if (isFileCard && msg.fileCard) {
+                        return (
+                          <div
+                            key={msg.id}
+                            style={{
+                              display: "flex",
+                              justifyContent: "flex-start",
+                            }}
+                          >
+                            <div
+                              style={{
+                                maxWidth: "82%",
+                                display: "flex",
+                                flexDirection: "row",
+                                alignItems: "flex-start",
+                                gap: "10px",
+                              }}
+                            >
+                              <Avatar
+                                size={32}
+                                icon={<SparklesOutlined />}
+                                style={{
+                                  flexShrink: 0,
+                                  background: "linear-gradient(135deg, #1677ff, #00A3FF)",
+                                  color: "#fff",
+                                }}
+                              />
+                              <ChatFileCard
+                                fileName={msg.fileCard.fileName}
+                                summary={msg.fileCard.summary}
+                                onClick={() => {
+                                  setCurrentPrdFile(msg.fileCard?.filePath ?? null);
+                                  setPreviewMode("prd");
+                                }}
+                              />
+                            </div>
+                          </div>
+                        );
+                      }
 
                       return (
                         <div
@@ -1467,10 +1717,21 @@ export function AIChat() {
                   background: "#F3F3F3",
                 }}
               >
-                 <div style={{ padding: 10, background: "#fff" }}>
-                    <Sender
-                      ref={senderRef}
-                      value={inputValue}
+                 <div style={{ padding: 10, background: "#fff", display: "flex", flexDirection: "column", gap: 10 }}>
+                    <PromptTemplateSelector
+                      onSelectTemplate={(templateId) => void handleTemplateSelect(templateId)}
+                      disabled={!activeSessionId || isGenerating}
+                      disabledReason={
+                        !activeSessionId
+                          ? "请先选择会话"
+                          : isGenerating
+                            ? "AI 正在生成中"
+                            : undefined
+                      }
+                    />
+                     <Sender
+                       ref={senderRef}
+                       value={inputValue}
                       onChange={setInputValue}
                       onSubmit={handleSend}
                       onCancel={handleStop}
@@ -1533,7 +1794,7 @@ export function AIChat() {
              }}>
               <Space align="center" size={12}>
                 <Space direction="vertical" size={0}>
-                  <Text strong>{previewMode === "wireframe" ? "Tldraw 线框图区" : "Penpot 预览区"}</Text>
+                  <Text strong>{getPreviewTitle(previewMode)}</Text>
                   <Text type="secondary" style={{ fontSize: 12 }}>
                     {project.name}
                   </Text>
@@ -1541,6 +1802,7 @@ export function AIChat() {
                 {previewMode === "wireframe" && hasWireframeShapes(wireframeSnapshot) && (
                   <Tag color="blue">可编辑</Tag>
                 )}
+                {previewMode === "prd" && <Tag color="geekblue">文档预览</Tag>}
               </Space>
 
               <Space size={8}>
@@ -1555,6 +1817,12 @@ export function AIChat() {
                   onClick={() => setPreviewMode("penpot")}
                 >
                   penpot
+                </Button>
+                <Button
+                  type={previewMode === "prd" ? "primary" : "default"}
+                  onClick={() => setPreviewMode("prd")}
+                >
+                  PRD文档
                 </Button>
                 {previewMode === "wireframe" && (
                   <>
@@ -1595,6 +1863,8 @@ export function AIChat() {
                         message.error(error.message || "线框图加载失败");
                       }}
                     />
+                ) : previewMode === "prd" ? (
+                  <PRDPreview projectId={project.id} initialFile={currentPrdFile} />
                 ) : penpotWorkspaceUrl ? (
                   <div
                     style={{
