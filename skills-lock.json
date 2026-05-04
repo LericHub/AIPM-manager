@@ -115,6 +115,12 @@
       "source": "open.feishu.cn",
       "sourceType": "well-known",
       "computedHash": "37664a511e12ecab3fb8eba7a27a42ca35170668b5eaec6b5798229cdebb98a0"
+    },
+    "product_manager": {
+      "source": "LericHub/aipm-skill",
+      "sourceType": "github",
+      "skillPath": "product_manager/SKILL.md",
+      "computedHash": "199380d03b598183ab76b40872a9dc8d969cf77e3251f32999889b69484b3b58"
     }
   }
 }
